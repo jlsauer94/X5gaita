@@ -39,6 +39,12 @@ const navigation = [
   { id: 'matches', icon: Swords },
   { id: 'heroes', icon: Crosshair },
 ] as const
+const intelligenceNavigation = [
+  { id: 'rankings', icon: Trophy },
+  { id: 'combinations', icon: Boxes },
+  { id: 'synergy', icon: Activity },
+  { id: 'simulator', icon: Users },
+] as const
 
 function currentPage(): Page {
   const hash = window.location.hash.slice(1)
@@ -171,23 +177,40 @@ export function App() {
           ))}
         </nav>
         <div className="group-label intelligence-label">INTELIGÊNCIA</div>
-        <div className="future-nav">
-          <span title="Disponível em uma próxima fase">
-            <Trophy size={18} />
-            <span>Rankings</span>
-            <LockKeyhole size={13} />
-          </span>
-          <span title="Disponível em uma próxima fase">
-            <Boxes size={18} />
-            <span>Composições</span>
-            <LockKeyhole size={13} />
-          </span>
-          <span title="Disponível em uma próxima fase">
-            <Activity size={18} />
-            <span>Sinergia</span>
-            <LockKeyhole size={13} />
-          </span>
-        </div>
+        {realDashboard ? (
+          <nav aria-label="Inteligência competitiva">
+            {intelligenceNavigation.map(({ id, icon: Icon }) => (
+              <button
+                key={id}
+                title={labels[id]}
+                className={`nav-link ${page === id ? 'nav-active' : ''}`}
+                onClick={() => navigate(id)}
+                aria-current={page === id ? 'page' : undefined}
+              >
+                <Icon size={19} />
+                <span>{labels[id]}</span>
+              </button>
+            ))}
+          </nav>
+        ) : (
+          <div className="future-nav">
+            <span title="Disponível após publicar estatísticas oficiais">
+              <Trophy size={18} />
+              <span>Rankings</span>
+              <LockKeyhole size={13} />
+            </span>
+            <span title="Disponível após publicar estatísticas oficiais">
+              <Boxes size={18} />
+              <span>Composições</span>
+              <LockKeyhole size={13} />
+            </span>
+            <span title="Disponível após publicar estatísticas oficiais">
+              <Activity size={18} />
+              <span>Sinergia</span>
+              <LockKeyhole size={13} />
+            </span>
+          </div>
+        )}
         <div className="sidebar-bottom">
           <div className="sidebar-note">
             <FlaskConical size={21} />
@@ -287,7 +310,7 @@ export function App() {
                           : 'Uma base sólida para o próximo nível.'}
               </p>
             </div>
-            {page !== 'foundation' && !accountPage && (
+            {['overview', 'players', 'heroes'].includes(page) && !accountPage && (
               <label className="search-box">
                 <Search size={17} />
                 <input
@@ -319,6 +342,14 @@ export function App() {
               selectedPlayer={player}
               onSelectPlayer={setPlayer}
             />
+          ) : version.data?.demo_available &&
+            !['overview', 'players', 'matches', 'heroes', 'foundation', 'account'].includes(
+              page,
+            ) ? (
+            <div className="state-card" role="status">
+              <h2>Estatísticas oficiais indisponíveis na demonstração</h2>
+              <p>As análises competitivas aparecem somente para contas aprovadas com publicação.</p>
+            </div>
           ) : version.isError ? (
             <div className="state-card" role="alert">
               <h2>Não foi possível conectar</h2>

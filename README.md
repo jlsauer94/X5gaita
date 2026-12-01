@@ -7,21 +7,21 @@ Plataforma privada de análise das partidas semanais 5x5 do grupo NQS+, sem equi
 
 ## Situação em 01/12/2026
 
-FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental do usuário. Há fundação web, contas, cadastros, importação manual/Excel, motor básico com publicação de snapshots e dashboard/perfis sobre a publicação atual. Replay/API externa dependem de 00A/01. **Como o usuário ainda não tem projeto Supabase, cadastro/login reais continuam desativados até configurar o ambiente.** Nenhuma conta externa criada, e-mail real enviado, serviço contratado ou publicação externa realizada.
+FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **Supabase real ainda não configurado; login e dados reais dependem dessa configuração.** Nenhuma conta externa criada, e-mail real enviado, serviço contratado ou publicação externa realizada.
 
-O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado das contas reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado com SQL real e conexão sem privilégios administrativos. Supabase remoto, e-mails/callbacks reais e Docker/Compose ainda não homologados. 00A/01, detalhes completos de partidas, coletor, ML e CS2 continuam pendentes. Nenhuma partida privada do grupo foi importada nesta entrega.
+O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado localmente. Supabase remoto, e-mails/callbacks reais e Docker/Compose ainda não homologados. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes. Nenhuma partida privada do grupo foi importada.
 
 ## Documentação
 
 Continuidade em outro assistente: [guia de transição para Copilot](docs/COPILOT-HANDOFF.md), com mapa do código, comandos, pendências e texto inicial. Instruções de trabalho em `AGENTS.md` e `.github/copilot-instructions.md`.
 
-FASE 06: motor básico versionado e publicação de snapshots imutáveis implementados localmente. Em Minha conta, o ADMIN processa partidas confirmadas e publica/restaura uma execução com justificativa. Membros aprovados consultam o snapshot publicado. [Entrega, testes e limites](docs/phase-06-delivery.md). Uso real continua dependendo do Supabase; dashboard completo é a próxima fase.
+FASE 06: motor básico versionado e publicação de snapshots imutáveis. Em Minha conta, ADMIN processa partidas confirmadas e publica/restaura uma execução com justificativa. Membros aprovados consultam snapshots publicados. [Entrega, testes e limites](docs/phase-06-delivery.md).
 
 FASE 07: dashboard/perfis para contas aprovadas usando exclusivamente `/api/v1/publications/current`. Visões de visão geral, jogadores, partidas e heróis têm indicadores, filtros, perfis básicos, tabela paginada de partidas e estados vazio/loading/erro sem fallback sintético. A demo permanece separada. [Entrega, testes e limites](docs/phase-07-delivery.md).
 
-Avanço local das FASES 08–17: detalhes básicos das partidas, draft/picks/bans/contest, combinações, sinergia direcionada, confrontos Elo, balanceamento 126 divisões, recordes gamificados e exportação CSV/JSON foram incorporados aos snapshots publicados. Replay Collector, dados de replay avançados, ML e CS2 continuam pendentes por dependências externas.
+Avanço parcial local das FASES 08–17: detalhes básicos de partidas, draft e cobertura de heróis, combinações, sinergia/rivalidades, Elo, balanceamento de times, recordes e exportação CSV/JSON. A interface publicada agora expõe rankings, combinações, sinergia e simulador. Não representa conclusão de todos os critérios do roadmap; detalhes e pendências em [phase-08-17-delivery.md](docs/phase-08-17-delivery.md).
 
-Atualização FASE 05: em Minha conta, o ADMIN pode lançar dez participações ou inspecionar um XLSX, mapear uma aba única, gerar prévia e confirmar um lote. Arquivo original, conflitos, cobertura e auditoria são preservados; rollback retira as partidas ativas sem apagar histórico. Dados confirmados ainda não alimentam rankings/publicações. Limite por envio: 2 MiB e cem partidas. A área real depende da configuração Supabase.
+Atualização FASE 05: em Minha conta, ADMIN pode lançar dez participações ou inspecionar um XLSX, mapear uma aba única, gerar prévia e confirmar um lote. Arquivo original, conflitos, cobertura e auditoria são preservados; rollback retira partidas ativas sem apagar histórico. Dados confirmados só entram em estatísticas após processamento/publicação explícitos na FASE 06. Limite por envio: 2 MiB e cem partidas. A área real depende da configuração Supabase.
 
 - [Importação: uso, contrato, limites e validações da FASE 05](docs/phase-05-delivery.md).
 

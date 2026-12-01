@@ -1,5 +1,15 @@
 export type Side = 'radiant' | 'dire'
-export type Page = 'overview' | 'players' | 'matches' | 'heroes' | 'foundation' | 'account'
+export type Page =
+  | 'overview'
+  | 'players'
+  | 'matches'
+  | 'heroes'
+  | 'rankings'
+  | 'combinations'
+  | 'synergy'
+  | 'simulator'
+  | 'foundation'
+  | 'account'
 export interface Player {
   id: string
   nickname: string

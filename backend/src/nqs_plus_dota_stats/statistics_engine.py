@@ -1,4 +1,4 @@
-"""Versioned basic statistics. No Elo, combinations or predictive models."""
+"""Versioned basic and advanced statistics for immutable published snapshots."""
 
 import math
 from collections import defaultdict
@@ -8,6 +8,15 @@ from typing import Any
 VERSION = "basic-1.0.0"
 ADVANCED_VERSION = "dota-advanced-1.0.0"
 GAMIFICATION_VERSION = "gamification-1.0.0"
+ELO_VERSION = "elo-1.0.0"
+BALANCE_VERSION = "balance-1.0.0"
+ANALYSIS_VERSIONS = {
+    "basic": VERSION,
+    "advanced": ADVANCED_VERSION,
+    "elo": ELO_VERSION,
+    "gamification": GAMIFICATION_VERSION,
+    "balance": BALANCE_VERSION,
+}
 
 
 def ratio(numerator: float, denominator: float) -> float | None:
@@ -109,11 +118,13 @@ def calculate_synergy_rivalry(matches: list[dict[str, Any]]) -> dict[str, Any]:
             if first_rows
             else None
         )
+        first_wins = sum(int(row["won"]) for row in first_rows)
         second_rate = (
             100 * sum(int(row["won"]) for row in second_rows) / len(second_rows)
             if second_rows
             else None
         )
+        second_wins = sum(int(row["won"]) for row in second_rows)
         baseline = (
             (first_rate + second_rate) / 2
             if first_rate is not None and second_rate is not None
@@ -129,6 +140,16 @@ def calculate_synergy_rivalry(matches: list[dict[str, Any]]) -> dict[str, Any]:
                 "win_rate": observed,
                 "baseline_win_rate": baseline,
                 "gain": observed - baseline if baseline is not None else None,
+                "first_without": {
+                    "wins": first_wins,
+                    "matches": len(first_rows),
+                    "win_rate": first_rate,
+                },
+                "second_without": {
+                    "wins": second_wins,
+                    "matches": len(second_rows),
+                    "win_rate": second_rate,
+                },
                 "wilson_95": wilson(values["wins"], count),
             }
         )
@@ -169,6 +190,8 @@ def calculate_elo(matches: list[dict[str, Any]]) -> dict[str, Any]:
             ratings[player_id] += 32 * (radiant_score - radiant_expected)
         for player_id in dire:
             ratings[player_id] += 32 * ((1 - radiant_score) - (1 - radiant_expected))
+        radiant_delta = 32 * (radiant_score - radiant_expected)
+        dire_delta = 32 * ((1 - radiant_score) - (1 - radiant_expected))
         history.append(
             {
                 "match_id": match["id"],
@@ -176,11 +199,13 @@ def calculate_elo(matches: list[dict[str, Any]]) -> dict[str, Any]:
                 "radiant_before": radiant_before,
                 "dire_before": dire_before,
                 "radiant_expected": radiant_expected,
+                "radiant_delta": radiant_delta,
+                "dire_delta": dire_delta,
                 "winner": winner,
             }
         )
     return {
-        "formula_version": "elo-1.0.0",
+        "formula_version": ELO_VERSION,
         "initial_rating": 1500,
         "k": 32,
         "scale": 400,
@@ -193,28 +218,30 @@ def calculate_elo(matches: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def balance_teams(player_ids: list[str], elo: dict[str, Any]) -> dict[str, Any]:
-    if len(player_ids) != 10:
+    if len(player_ids) != 10 or len(set(player_ids)) != 10:
         return {
-            "formula_version": "balance-1.0.0",
+            "formula_version": BALANCE_VERSION,
             "eligible": False,
-            "reason": "O balanceamento exige exatamente dez jogadores.",
+            "reason": "O balanceamento exige dez jogadores distintos.",
             "radiant": [],
             "dire": [],
         }
     ratings = {
         row["player_id"]: row["rating"] for row in elo["current"] if row["player_id"] in player_ids
     }
-    if any(player_id not in ratings for player_id in player_ids):
-        ratings.update({player_id: 1500.0 for player_id in player_ids if player_id not in ratings})
+    unrated = sorted(player_id for player_id in player_ids if player_id not in ratings)
+    ratings.update({player_id: 1500.0 for player_id in unrated})
     best: dict[str, Any] | None = None
-    for radiant_tuple in combinations(sorted(player_ids), 5):
-        radiant_set = set(radiant_tuple)
+    ordered_players = sorted(player_ids)
+    for selected_radiant in combinations(ordered_players[1:], 4):
+        radiant_players = (ordered_players[0], *selected_radiant)
+        radiant_set = set(radiant_players)
         dire = sorted(set(player_ids) - radiant_set)
-        radiant_rating = sum(ratings[p] for p in radiant_tuple) / 5
+        radiant_rating = sum(ratings[p] for p in radiant_players) / 5
         dire_rating = sum(ratings[p] for p in dire) / 5
         difference = abs(radiant_rating - dire_rating)
         candidate = {
-            "radiant": list(radiant_tuple),
+            "radiant": list(radiant_players),
             "dire": dire,
             "radiant_rating": radiant_rating,
             "dire_rating": dire_rating,
@@ -224,9 +251,12 @@ def balance_teams(player_ids: list[str], elo: dict[str, Any]) -> dict[str, Any]:
             best = candidate
     assert best is not None
     return {
-        "formula_version": "balance-1.0.0",
+        "formula_version": BALANCE_VERSION,
         "eligible": True,
         "reason": None,
+        "candidate_divisions": 126,
+        "initial_rating": 1500,
+        "unrated_player_ids": unrated,
         **best,
     }
 
@@ -368,22 +398,12 @@ def calculate(matches: list[dict[str, Any]]) -> dict[str, Any]:
     elo = calculate_elo(matches)
     return {
         "formula_version": VERSION,
+        "analysis_versions": dict(ANALYSIS_VERSIONS),
         "matches": len(matches),
         "participations": 10 * len(matches),
         "players": aggregates,
         "heroes": hero_stats,
         "match_metrics": details,
-        "match_details": {
-            "formula_version": ADVANCED_VERSION,
-            "matches": [
-                {
-                    "match_id": match["match_id"],
-                    "participants": match["participants"],
-                    "teams": match["teams"],
-                }
-                for match in details
-            ],
-        },
         "combinations": calculate_combinations(matches)["combinations"],
         "synergy": synergy["allies"],
         "rivalries": synergy["rivalries"],

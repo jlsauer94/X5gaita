@@ -22,7 +22,7 @@ from .import_schema import NormalizedMatch, StrictModel
 from .import_service import digest
 from .jwt_auth import Identity
 from .publication_models import Publication, PublicationHead, StatisticalRun
-from .statistics_engine import VERSION, balance_teams, calculate
+from .statistics_engine import ANALYSIS_VERSIONS, VERSION, balance_teams, calculate
 
 
 class PublishInput(StrictModel):
@@ -33,6 +33,11 @@ class PublishInput(StrictModel):
 
 class BalanceInput(StrictModel):
     player_ids: list[str] = Field(min_length=10, max_length=10)
+
+
+def csv_safe_text(value: str) -> str:
+    formula_candidate = value.lstrip(" \t\r\n")
+    return "'" + value if formula_candidate.startswith(("=", "+", "-", "@")) else value
 
 
 def lock(db: Session) -> None:
@@ -69,7 +74,12 @@ def inputs(db: Session) -> dict[str, Any]:
             ("steam_accounts", SteamAccount),
         )
     }
-    return {"formula_version": VERSION, "matches": matches, "catalogs": catalogs}
+    return {
+        "formula_version": VERSION,
+        "analysis_versions": dict(ANALYSIS_VERSIONS),
+        "matches": matches,
+        "catalogs": catalogs,
+    }
 
 
 def run_view(run: StatisticalRun) -> dict[str, Any]:
@@ -77,6 +87,7 @@ def run_view(run: StatisticalRun) -> dict[str, Any]:
         "id": run.id,
         "input_digest": run.input_digest,
         "formula_version": run.snapshot["formula_version"],
+        "analysis_versions": run.snapshot.get("analysis_versions", {"basic": VERSION}),
         "matches": len(run.snapshot["matches"]),
     }
 
@@ -233,7 +244,15 @@ def create_publication_router(
     @router.post("/simulator/balance")
     def balance(payload: BalanceInput, current: Current, db: Database) -> dict[str, Any]:
         publication = current_snapshot(db, current)
-        elo = publication["snapshot"]["statistics"]["elo"]
+        snapshot = publication["snapshot"]
+        if len(set(payload.player_ids)) != 10:
+            raise HTTPException(422, "Selecione dez jogadores distintos.")
+        known_players = {row["id"] for row in snapshot["catalogs"]["players"]}
+        if not set(payload.player_ids).issubset(known_players):
+            raise HTTPException(422, "A seleção contém jogador ausente desta publicação.")
+        elo = snapshot["statistics"].get("elo")
+        if elo is None:
+            raise HTTPException(409, "O snapshot atual não contém rating Elo.")
         return balance_teams(payload.player_ids, elo)
 
     @router.get("/publications/current/export.csv")
@@ -247,7 +266,7 @@ def create_publication_router(
         for row in snapshot["statistics"]["players"]:
             writer.writerow(
                 [
-                    names.get(row["player_id"], row["player_id"]),
+                    csv_safe_text(names.get(row["player_id"], row["player_id"])),
                     row["matches"],
                     row["wins"],
                     row["win_rate"],

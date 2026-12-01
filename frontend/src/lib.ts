@@ -5,6 +5,10 @@ export const labels = {
   players: 'Jogadores',
   matches: 'Partidas',
   heroes: 'Heróis',
+  rankings: 'Rankings',
+  combinations: 'Composições',
+  synergy: 'Sinergia e rivalidades',
+  simulator: 'Balancear times',
   foundation: 'Sobre a plataforma',
   account: 'Minha conta',
 } as const

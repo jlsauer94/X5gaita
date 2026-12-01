@@ -1,14 +1,14 @@
 # Transição para Copilot — NQS+ Dota Stats
 
-Estado registrado em **01/12/2026**, após entrega local das FASES 06 e 07. Preparado para continuidade com Copilot Fusion ou outro modelo, sem depender da memória deste chat. A escolha de modelo não altera escopo ou autorizações. O usuário prefere respostas breves e economia de créditos.
+Estado registrado em **01/12/2026**, após avanços locais das FASES 08–17. FASES 06–07 entregues; 08–17 são incrementos parciais, não fases totalmente homologadas. Preparado para continuidade sem depender da memória deste chat. O usuário prefere respostas breves e economia de créditos.
 
 ## Começar aqui
 
-Abra a pasta **C:\Users\joao.sauer\Documents\X5gaita** no editor. O código permanece nela: não é necessário recriar, enviar ou publicar o projeto. Na última verificação não havia repositório `.git` inicializado; não presuma existência de commits, remote ou backup. Não inicializar/enviar para GitHub como parte desta transição.
+Abra a pasta **C:\Users\joao.sauer\Documents\X5gaita** no editor. Repositório Git `main` está ligado a `https://github.com/jlsauer94/X5gaita.git`. Commits/push são solicitados a cada fase concluída; manter segredos, bancos, replays e dados privados fora do Git.
 
 Leia primeiro `AGENTS.md`, este guia e `docs/phase-06-delivery.md`. Consulte `README.md`, `ROADMAP.md` e documentos específicos conforme a tarefa. A especificação original está preservada em `docs/master-spec-v2.txt`; é visão do produto completo, não descrição do que já funciona. Documentos da FASE 00 são propostas, enquanto relatórios de entrega registram implementações e testes efetivos.
 
-**A transição não autoriza a FASE 08.** Primeiro reconheça o estado e aguarde uma instrução de trabalho. Não refaça as fases entregues nem avance automaticamente no roadmap.
+O usuário autorizou continuar as tarefas viáveis localmente sem Supabase/replay. Respeite as fronteiras: não criar serviços/contas, não pedir segredos, não implementar replay sem POC, nem ML avançado/CS2 sem autorização específica. Marque avanços parciais como tais.
 
 ## O que está feito
 
@@ -21,7 +21,7 @@ Leia primeiro `AGENTS.md`, este guia e `docs/phase-06-delivery.md`. Consulte `RE
 | 05 | Manual/XLSX, template de três abas/aba única mapeada, validação, prévia, conflitos/duplicatas, confirmação, original preservado e rollback |
 | 06 | Motor básico versionado, execuções idempotentes, snapshots completos, publicação/restauração atômicas e painel básico em Minha conta |
 | 07 | Dashboard/perfis publicados, filtros básicos, estados vazio/loading/erro e navegação responsiva |
-| 08-17 | Avanço local sobre snapshots: detalhes, draft, combinações, sinergia, rivalidades, Elo, balanceamento, recordes e exportações |
+| 08-17 | Incrementos parciais: detalhes básicos, draft/cobertura, combinações, sinergia/rivalidades, Elo, balanceamento, recordes e CSV/JSON; ver lacunas em `docs/phase-08-17-delivery.md` |
 
 00A/01 (viabilidade/parser de replay) foram adiadas; fases independentes do Dota foram autorizadas individualmente. O recorte 05 **não** inclui adaptadores replay/API externa. Nada autoriza todas as fases futuras em conjunto.
 
@@ -31,12 +31,12 @@ Leia primeiro `AGENTS.md`, este guia e `docs/phase-06-delivery.md`. Consulte `RE
 
 Backend: `backend/src/nqs_plus_dota_stats/`.
 
-- `main.py`, `config.py`, `database.py`: aplicação, configuração fail-closed, conexão; API informa fase 06.
+- `main.py`, `config.py`, `database.py`: aplicação, configuração fail-closed e conexão.
 - `demo.py`, `models.py`, `repository.py`: dados sintéticos `demo_*`, separados do domínio real.
 - `jwt_auth.py`, `account_service.py`, `auth_models.py`, `auth_routes.py`, `account_admin.py`: identidade, autorização, contas, bootstrap e grants.
 - `catalog_models.py`, `catalog_routes.py`: cadastros reais e auditoria antes/depois.
 - `import_schema.py`: contrato executável `import-0.1.0`; `excel_import.py`, `import_service.py`, `import_routes.py`, `import_models.py`: ingestão e ciclo de vida.
-- `statistics_engine.py`: fórmulas básicas `basic-1.0.0`; `publication_models.py`, `publication_routes.py`: snapshots, ativações históricas e ponteiro corrente.
+- `statistics_engine.py`: fórmulas `basic-1.0.0` e módulos avançados versionados. `publication_routes.py`: snapshots, simulador de balanceamento e exportações autenticadas.
 
 Frontend: `frontend/src/App.tsx` contém a fundação/demo e alterna para o dashboard publicado em ambiente sem demo. `frontend/src/auth/PublishedDashboard.tsx` implementa dashboard e perfis publicados; `frontend/src/auth/` também contém sessão, Minha conta, cadastros, importação e publicação. `api.ts` faz requisições autenticadas/downloads. TanStack Query usa chaves privadas por usuário; logout limpa caches/sessão.
 
@@ -75,7 +75,7 @@ Python 3.12.10 e Node 24 foram usados. Dependências já instaladas localmente. 
 
 ## Validação e evidência
 
-Última rodada de código da FASE 07: **19 testes Vitest e 12 Playwright aprovados**; ESLint, build de produção e Prettier passaram. Histórico anterior Python registrava 95 testes aprovados e quatro skips PostgreSQL no SQLite, cobertura global 91% e motor básico 100%. Após alterações futuras, rodar verificações pertinentes e relatar resultados novos.
+Última rodada deste incremento: 55 testes Python passaram e quatro foram ignorados por exigirem privilégios PostgreSQL; Ruff, Mypy strict e `alembic check` passaram. Frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram. Isso não homologa Supabase remoto; repetir os checks pertinentes após futuras mudanças.
 
 Na raiz, PowerShell:
 
@@ -97,12 +97,12 @@ Importação: 2 MiB/cem partidas por lote, 5 × 5, formato XLSX ou manual. Motor
 
 Pendências externas: replay autorizado/parser 00A/01/14/15, Supabase/Data API hospedada, Docker/PostgreSQL remoto, coleta externa, implantação/backup, base real para ML 19 e domínio CS2 20.
 
-FASE 07 entregue: dashboard e perfis reais usam snapshots publicados, filtros básicos, indicadores, gráficos simples, loading/vazio/erro e navegação móvel. A demo continua isolada. Sem publicação real, a interface mostra pendência, nunca fallback sintético. FASE 08 (detalhes ampliados das partidas) aguarda nova autorização.
+FASE 07 entregue. FASES 08–17 possuem incrementos locais parciais, descritos em `docs/phase-08-17-delivery.md`. Uma mudança de algoritmo exige novo run; somente ADMIN pode publicar um novo snapshot. Usuários aprovados veem o snapshot corrente sem consulta a cadastros atuais.
 
-Elo/rankings avançados são fase 12; combinações/sinergias 10/11; ML e CS2 exigem autorização específica. Não resolver ausência de replay inventando extração ou simulando sucesso externo.
+Elo/rankings, combinações/sinergias têm incrementos parciais locais nas fases 10–12. ML avançado e CS2 exigem autorização e dados adequados. Não resolver ausência de replay inventando extração ou simulando sucesso externo.
 
 Ao terminar uma fase: atualizar README, CHANGELOG, ROADMAP e instruções quando necessário; registrar arquivos/banco/funcionalidades, testes realmente executados, limites e comandos; parar no limite autorizado.
 
 ## Texto para a primeira conversa
 
-> Estou continuando o NQS+ Dota Stats nesta pasta. Leia AGENTS.md, docs/COPILOT-HANDOFF.md e os documentos phase-06-delivery.md e phase-07-delivery.md. A especificação original está em docs/master-spec-v2.txt. As fases 02–07 foram implementadas/testadas localmente; Supabase real e replay continuam pendentes. Preserve o código e as regras de segurança/snapshots. Seja breve e econômico. Primeiro confirme seu entendimento e aguarde instrução; não inicie a FASE 08 nem altere código sem nova autorização.
+> Estou continuando o NQS+ Dota Stats. Leia AGENTS.md e docs/COPILOT-HANDOFF.md. FASES 06–07 entregues; 08–17 têm avanços parciais. O usuário autorizou continuar tarefas viáveis localmente. Supabase real/replay e credenciais externas continuam pendentes. Preserve segurança, isolamento demo/real e snapshots. Teste, documente e envie commits por fase; não crie serviços ou implemente ML avançado/CS2 sem autorização específica.

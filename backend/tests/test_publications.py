@@ -8,7 +8,14 @@ from sqlalchemy import Engine, text
 from test_auth import headers, provision
 from test_imports import commit, setup_import, stage
 
-from nqs_plus_dota_stats.statistics_engine import balance_teams, calculate, wilson
+from nqs_plus_dota_stats.publication_routes import csv_safe_text
+from nqs_plus_dota_stats.statistics_engine import (
+    ANALYSIS_VERSIONS,
+    balance_teams,
+    calculate,
+    calculate_synergy_rivalry,
+    wilson,
+)
 
 
 def test_formulas_and_coverage() -> None:
@@ -121,6 +128,45 @@ def test_advanced_snapshot_features() -> None:
     assert balance["eligible"] is True
     assert len(balance["radiant"]) == 5
     assert len(balance["dire"]) == 5
+    assert balance["candidate_divisions"] == 126
+    assert balance["initial_rating"] == 1500
+    assert len(set(balance["radiant"]) & set(balance["dire"])) == 0
+    assert balance_teams(["same"] * 10, result["elo"])["eligible"] is False
+    assert csv_safe_text("=SUM(A1:A2)") == "'=SUM(A1:A2)"
+    assert csv_safe_text("  =SUM(A1:A2)") == "'  =SUM(A1:A2)"
+    assert csv_safe_text("Jogador") == "Jogador"
+
+
+def test_synergy_compares_each_player_without_the_partner() -> None:
+    def match(match_id: str, winner: str, radiant: list[str], dire: list[str]) -> dict[str, Any]:
+        return {
+            "id": match_id,
+            "payload": {
+                "winner": winner,
+                "participants": [
+                    *({"player_id": player, "side": "radiant"} for player in radiant),
+                    *({"player_id": player, "side": "dire"} for player in dire),
+                ],
+            },
+        }
+
+    result = calculate_synergy_rivalry(
+        [
+            match(
+                "together",
+                "radiant",
+                ["p0", "p1", "p4", "p5", "p6"],
+                ["p2", "p3", "p7", "p8", "p9"],
+            ),
+            match("apart", "dire", ["p0", "p2", "p4", "p5", "p6"], ["p1", "p3", "p7", "p8", "p9"]),
+        ]
+    )
+    pair = next(row for row in result["allies"] if row["player_ids"] == ["p0", "p1"])
+    assert pair["matches"] == 1
+    assert pair["win_rate"] == 100
+    assert pair["first_without"] == {"wins": 0, "matches": 1, "win_rate": 0}
+    assert pair["second_without"] == {"wins": 1, "matches": 1, "win_rate": 100}
+    assert pair["gain"] == 50
 
 
 def publish(client: Any, h: Any, run: Any, head: Any = None, restore: bool = False) -> Any:
@@ -166,6 +212,23 @@ def test_publication_snapshot_idempotency_staleness_restore_and_failure(
         )
         assert balanced.status_code == 200
         assert balanced.json()["eligible"] is True
+        assert (
+            client.post(
+                "/api/v1/simulator/balance",
+                headers=h,
+                json={"player_ids": [player_ids[0]] * 10},
+            ).status_code
+            == 422
+        )
+        unknown = [*player_ids[:9], "unknown-player"]
+        assert (
+            client.post(
+                "/api/v1/simulator/balance",
+                headers=h,
+                json={"player_ids": unknown},
+            ).status_code
+            == 422
+        )
     player_id = raw["matches"][0]["participants"][0]["player_id"]
     assert (
         client.patch(
@@ -205,6 +268,16 @@ def test_publication_snapshot_idempotency_staleness_restore_and_failure(
         client.post("/api/v1/admin/runs", headers=h)
     assert client.get("/api/v1/publications/current", headers=h).json() == restored.json()
     assert len(client.get("/api/v1/admin/runs", headers=h).json()) == 2
+
+
+def test_analysis_version_change_creates_a_new_run(
+    auth: Any, database: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, h, _ = setup_import(auth, database)
+    first = client.post("/api/v1/admin/runs", headers=h).json()
+    monkeypatch.setitem(ANALYSIS_VERSIONS, "advanced", "dota-advanced-test")
+    second = client.post("/api/v1/admin/runs", headers=h).json()
+    assert first["id"] != second["id"]
 
 
 def test_concurrent_publication_compare_and_swap(auth: Any, database: Engine) -> None:

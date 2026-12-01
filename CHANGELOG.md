@@ -2,9 +2,10 @@
 
 ## 0.1.0 — fases locais 08–17 — 2026-12-01
 
-- Snapshots avançados incorporam detalhes básicos das partidas, picks/bans/contest, combinações, sinergia, rivalidades, Elo 1500/K32/400, balanceamento e recordes.
-- Exportação autenticada CSV/JSON da publicação corrente e endpoint de balanceamento por dez jogadores.
-- Módulos replay collector, simulação externa, ML avançado e CS2 não foram declarados concluídos sem arquivos, dados e serviços homologados.
+- Incremento local: páginas publicadas de ranking, combinações, sinergia/confrontos e balanceamento; detalhes de participantes e cobertura pick/ban/contest ampliados.
+- Balanço limitado a 126 divisões únicas, rejeita duplicatas e IDs fora do snapshot. Versões avançadas entram no digest para execução idempotente gerar novo run após mudança de algoritmo.
+- Sinergia compara WR individual sem o aliado, exibindo cada amostra. Export CSV neutraliza nomes iniciados por prefixos de fórmula.
+- CSV/JSON autenticados da publicação atual. Avanço parcial; replay/Collector, ML, hospedagem e CS2 não estão homologados.
 
 ## 0.1.0 — dashboard sobre publicações — 2026-12-01
 

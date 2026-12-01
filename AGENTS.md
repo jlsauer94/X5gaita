@@ -2,9 +2,9 @@
 
 ## Escopo e autorizações
 
-- Atualização 01/12/2026: as FASES 06–17 tiveram execução local onde o domínio já permite. Motor básico/publicação estão em `docs/phase-06-delivery.md`; dashboard/perfis em `docs/phase-07-delivery.md`; avanço 08–17 em `docs/phase-08-17-delivery.md`. Replay/API real, collector, ML suficiente, Supabase remoto e CS2 continuam pendentes por dependências externas.
+- Atualização 01/12/2026: fases 06/07 estão implementadas localmente; fases 08–17 têm avanços parciais e critérios pendentes. Entregas: `docs/phase-06-delivery.md`, `docs/phase-07-delivery.md`, `docs/phase-08-17-delivery.md`. Replay/API real, Collector, ML suficiente, Supabase remoto e CS2 continuam pendentes por dependências externas/autorização.
 
-- Trabalhar por fase. Importação manual/Excel de 05 e motor básico/publicação de 06 foram autorizados e testados localmente. Supabase permanece pendente. Replay/API externa dependem de 00A/01. Não iniciar FASE 07 ou outra fase sem autorização.
+- Trabalhar por fase e observar autorizações atuais da conversa. Importação manual/Excel de 05, motor/publicação de 06 e dashboard de 07 foram autorizados; o usuário também autorizou avançar nas fases executáveis localmente. Não inferir que isso autoriza Supabase externo, replay/API externa, ML avançado ou CS2. Atualizar status sem chamar fases parciais de concluídas.
 - A especificação mestre V2.0 orienta o produto. Documentos da FASE 00 são propostas preliminares; `docs/phase-02-delivery.md` registra o escopo implementado e as verificações efetivamente executadas.
 - Inspecionar arquivos antes de editar; preservar trabalho existente. Não instalar globalmente, contratar serviços, criar contas externas ou publicar sem autorização. Restaurações destrutivas exigem confirmação.
 - Não versionar replays, placares privados, arquivos importados ou segredos. Não solicitar credenciais reais durante planejamento.

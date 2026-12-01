@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceite
 
-Atualização FASE 07 (01/12/2026): autorizada pelo pedido seguinte e entregue localmente, com dashboard/perfis sobre o snapshot publicado, filtros, estados vazio/loading/erro e navegação responsiva. [Validações e limites](docs/phase-07-delivery.md). Elo, combinações, replay e APIs externas continuam nas fases previstas; FASE 08 aguarda nova autorização e Supabase real permanece pendente.
+Atualização 01/12/2026: FASES 06 e 07 implementadas localmente. Há incrementos parciais para 08–13 e 16–17; não considerar essas fases integralmente concluídas. [FASE 06](docs/phase-06-delivery.md), [FASE 07](docs/phase-07-delivery.md), [avanço e lacunas 08–17](docs/phase-08-17-delivery.md). Supabase, replay e aquisição externa seguem pendentes.
 
 Toda fase depende de autorização explícita; finalizar uma fase não autoriza a próxima. Em 01/12/2026 o usuário autorizou incrementalmente 02, 03, 04 e o recorte manual/Excel de 05 sem Dota instalado/replay. FASE 00 documentada; implementações locais validadas em SQLite, PostgreSQL embarcado 18.6 e navegador. O usuário escolheu preparar a configuração sem criar Supabase: homologação de contas/e-mails/callbacks e Data API reais pendente. Docker/PostgreSQL 17 ainda não executados. A entrega não representa homologação pelo administrador.
 
@@ -28,6 +28,10 @@ Toda fase depende de autorização explícita; finalizar uma fase não autoriza 
 | 18 | Auditoria e hospedagem | Revisão de segurança/integração, benchmarks progressivos, backup e restore isolado comprovados; preços atuais avaliados; implantação externa somente autorizada |
 | 19 | ML avançado | Autorização e base suficientes; validação cronológica sem leakage e comparação com Elo/50%, métricas e calibração fora da amostra |
 | 20 | CS2 | Autorização específica; desenho separado de métricas Dota, reaproveitando apenas domínio comum; nenhuma implementação nesta etapa |
+
+## Status dos incrementos locais 08–17
+
+Há código e testes para detalhes básicos, métricas de draft, combinações, ganho observado de duplas, Elo, balanceamento, recordes e exportação JSON/CSV. A interface possui páginas de ranking, composições, sinergia/confrontos e balanceamento quando há conta aprovada e publicação. Isso é avanço parcial: 08 não tem eventos/itens/linha temporal; 09 não cobre toda navegação/ordem do draft; 10/11 não têm análise robusta/por sessão nem revisão estatística; 12 não persiste histórico como tabela independente nem invalida resultados históricos por edição; 13 ainda não tem restrições/configuração, somente otimização por rating; 16 não tem temporadas ou regras de conquista; 17 não inclui XLSX/PDF nem exportação de filtros. Fases 14/15 não começaram por dependerem de replay/parser.
 
 ## Atualização da FASE 04 — 01/12/2026
 

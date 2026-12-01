@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Activity, Database, ShieldCheck, Swords, Trophy, Users } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { date } from '../lib'
 import { Button } from '../components/ui/button'
 import { accountDownload, accountRequest } from './api'
 
@@ -19,7 +20,15 @@ interface PublishedSnapshot {
         started_at: string
         duration_seconds: number
         winner: 'radiant' | 'dire'
-        participants: Array<{ player_id: string; hero_id: string; side: 'radiant' | 'dire' }>
+        participants: Array<{
+          player_id: string
+          hero_id: string
+          side: 'radiant' | 'dire'
+          kills: number
+          deaths: number
+          assists: number
+          net_worth: number
+        }>
       }
     }>
     statistics: {
@@ -41,20 +50,56 @@ interface PublishedSnapshot {
         hero_id: string
         picks: number
         wins: number
+        bans: number
         pick_rate: number | null
         win_rate: number | null
         ban_rate: number | null
         contest_rate: number | null
+        pick_eligible: number
         ban_eligible: number
         contest_eligible: number
       }>
       match_metrics: Array<{
         match_id: string
-        participants: Array<{ player_id: string; hero_id: string; won: boolean }>
+        participants: Array<{
+          player_id: string
+          hero_id: string
+          won: boolean
+          kills: number
+          deaths: number
+          assists: number
+          net_worth: number
+        }>
+        teams: Record<string, { kills: number; net_worth: number }>
       }>
       elo?: {
         current: Array<{ player_id: string; rating: number }>
       }
+      combinations?: Array<{
+        player_ids: string[]
+        size: number
+        matches: number
+        wins: number
+        win_rate: number
+        wilson_95: [number, number] | null
+      }>
+      synergy?: Array<{
+        player_ids: [string, string]
+        matches: number
+        win_rate: number
+        baseline_win_rate: number | null
+        gain: number | null
+        first_without: { wins: number; matches: number; win_rate: number | null }
+        second_without: { wins: number; matches: number; win_rate: number | null }
+        wilson_95: [number, number] | null
+      }>
+      rivalries?: Array<{
+        first_player_id: string
+        second_player_id: string
+        matches: number
+        wins: number
+        win_rate: number
+      }>
       gamification?: {
         records: Array<{
           player_id: string
@@ -68,7 +113,15 @@ interface PublishedSnapshot {
   } | null
 }
 
-type PublishedPage = 'overview' | 'players' | 'matches' | 'heroes'
+type PublishedPage =
+  | 'overview'
+  | 'players'
+  | 'matches'
+  | 'heroes'
+  | 'rankings'
+  | 'combinations'
+  | 'synergy'
+  | 'simulator'
 
 export function PublishedDashboard({
   client,
@@ -141,6 +194,10 @@ export function PublishedDashboard({
   }
   if (page === 'matches') return <PublishedMatches data={data} />
   if (page === 'heroes') return <PublishedHeroes data={data} search={search} />
+  if (page === 'rankings') return <PublishedRankings data={data} />
+  if (page === 'combinations') return <PublishedCombinations data={data} />
+  if (page === 'synergy') return <PublishedSynergy data={data} />
+  if (page === 'simulator') return <PublishedSimulator data={data} client={client} />
   return <PublishedOverview data={data} client={client} onSelectPlayer={onSelectPlayer} />
 }
 
@@ -171,6 +228,7 @@ function PublishedOverview({
   client: SupabaseClient
   onSelectPlayer: (id: string | null) => void
 }) {
+  const [exportError, setExportError] = useState<string | null>(null)
   const snapshot = data.snapshot!
   const leaders = [...snapshot.statistics.players]
     .sort((a, b) => b.wins - a.wins || b.win_rate - a.win_rate)
@@ -196,6 +254,16 @@ function PublishedOverview({
       color: 'gold',
     },
   ]
+  async function exportSnapshot(path: string, filename: string) {
+    setExportError(null)
+    try {
+      await accountDownload(client, path, filename)
+    } catch (failure) {
+      setExportError(
+        failure instanceof Error ? failure.message : 'Não foi possível exportar a publicação.',
+      )
+    }
+  }
   return (
     <>
       <div className="metric-grid">
@@ -223,8 +291,7 @@ function PublishedOverview({
               <Button
                 variant="outline"
                 onClick={() =>
-                  void accountDownload(
-                    client,
+                  void exportSnapshot(
                     '/publications/current/export.csv',
                     `nqs-publicacao-${data.publication_id?.slice(0, 8) ?? 'atual'}.csv`,
                   )
@@ -235,8 +302,7 @@ function PublishedOverview({
               <Button
                 variant="ghost"
                 onClick={() =>
-                  void accountDownload(
-                    client,
+                  void exportSnapshot(
                     '/publications/current/export.json',
                     `nqs-publicacao-${data.publication_id?.slice(0, 8) ?? 'atual'}.json`,
                   )
@@ -246,6 +312,11 @@ function PublishedOverview({
               </Button>
             </div>
           </div>
+          {exportError && (
+            <p className="catalog-note" role="alert">
+              {exportError}
+            </p>
+          )}
           <div className="leader-list">
             {leaders.map((summary, index) => (
               <button
@@ -416,6 +487,36 @@ function PublishedPlayers({
               <strong>{selected.metrics.net_worth_per_minute?.mean?.toFixed(0) ?? '—'}</strong>
             </span>
           </div>
+          <h3>Últimas partidas</h3>
+          <div className="recent-matches">
+            {snapshot.matches
+              .filter((match) =>
+                match.payload.participants.some(
+                  (participant) => participant.player_id === selected.player_id,
+                ),
+              )
+              .slice(-5)
+              .reverse()
+              .map((match) => {
+                const participant = match.payload.participants.find(
+                  (row) => row.player_id === selected.player_id,
+                )!
+                return (
+                  <div className="match-row published-match-row" key={match.id}>
+                    <span className="match-name">
+                      {match.id}
+                      <small>{date(match.payload.started_at, true)}</small>
+                    </span>
+                    <span>{heroName(data, participant.hero_id)}</span>
+                    <span
+                      className={`winner-badge ${participant.side === match.payload.winner ? 'winner-radiant' : 'winner-dire'}`}
+                    >
+                      {participant.side === match.payload.winner ? 'Vitória' : 'Derrota'}
+                    </span>
+                  </div>
+                )
+              })}
+          </div>
         </section>
       )}
       <div className="filter-bar">
@@ -567,15 +668,33 @@ function PublishedMatches({ data }: { data: PublishedSnapshot }) {
         {selectedMatch &&
           (() => {
             const match = matches.find((item) => item.id === selectedMatch)
+            const details = snapshot.statistics.match_metrics.find(
+              (item) => item.match_id === selectedMatch,
+            )
             return match ? (
               <div className="published-match-detail">
                 <h3>Participantes da partida</h3>
+                {details && (
+                  <div className="published-team-totals">
+                    <span>
+                      Radiant: {details.teams.radiant?.kills ?? '—'} abates ·{' '}
+                      {details.teams.radiant?.net_worth ?? '—'} NW
+                    </span>
+                    <span>
+                      Dire: {details.teams.dire?.kills ?? '—'} abates ·{' '}
+                      {details.teams.dire?.net_worth ?? '—'} NW
+                    </span>
+                  </div>
+                )}
                 {match.payload.participants.map((participant) => (
                   <div key={`${participant.player_id}-${participant.hero_id}`}>
                     <span>
                       {playerName(data, participant.player_id)} · {participant.side}
                     </span>
-                    <strong>{heroName(data, participant.hero_id)}</strong>
+                    <strong>
+                      {heroName(data, participant.hero_id)} · {participant.kills}/
+                      {participant.deaths}/{participant.assists}
+                    </strong>
                   </div>
                 ))}
               </div>
@@ -633,8 +752,11 @@ function PublishedHeroes({ data, search }: { data: PublishedSnapshot; search: st
                 <th>Vitórias</th>
                 <th>Win rate</th>
                 <th>Pick rate</th>
+                <th>Cobertura picks</th>
                 <th>Ban rate</th>
+                <th>Cobertura bans</th>
                 <th>Contest rate</th>
+                <th>Cobertura contest</th>
               </tr>
             </thead>
             <tbody>
@@ -645,8 +767,11 @@ function PublishedHeroes({ data, search }: { data: PublishedSnapshot; search: st
                   <td>{hero.wins}</td>
                   <td>{hero.win_rate === null ? '—' : `${hero.win_rate.toFixed(1)}%`}</td>
                   <td>{hero.pick_rate === null ? '—' : `${hero.pick_rate.toFixed(1)}%`}</td>
+                  <td>{hero.pick_eligible}</td>
                   <td>{hero.ban_rate === null ? '—' : `${hero.ban_rate.toFixed(1)}%`}</td>
+                  <td>{hero.ban_eligible}</td>
                   <td>{hero.contest_rate === null ? '—' : `${hero.contest_rate.toFixed(1)}%`}</td>
+                  <td>{hero.contest_eligible}</td>
                 </tr>
               ))}
             </tbody>
@@ -654,6 +779,417 @@ function PublishedHeroes({ data, search }: { data: PublishedSnapshot; search: st
         </div>
       </section>
       {heroes.length === 0 && <p className="coverage-note">Nenhum herói atende à busca.</p>}
+      <PublicationNote data={data} />
+    </>
+  )
+}
+
+function PublishedRankings({ data }: { data: PublishedSnapshot }) {
+  const statistics = data.snapshot!.statistics
+  const ratings = statistics.elo?.current
+  if (!ratings?.length) {
+    return (
+      <div className="state-card" role="status">
+        <h2>Rating ainda não disponível</h2>
+        <p>O snapshot publicado não contém histórico elegível para calcular Elo.</p>
+      </div>
+    )
+  }
+  const summaries = new Map(statistics.players.map((player) => [player.player_id, player]))
+  const ranking = [...ratings].sort((a, b) => b.rating - a.rating)
+  return (
+    <>
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Ranking Elo</h2>
+            <p>1500 inicial · K=32 · escala=400 · calculado por ordem cronológica</p>
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Jogador</th>
+                <th>Rating</th>
+                <th>Partidas</th>
+                <th>WR</th>
+                <th>IC 95% Wilson</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map((row, index) => {
+                const summary = summaries.get(row.player_id)
+                return (
+                  <tr key={row.player_id}>
+                    <td>{index + 1}</td>
+                    <td>{playerName(data, row.player_id)}</td>
+                    <td>{row.rating.toFixed(1)}</td>
+                    <td>{summary?.matches ?? 0}</td>
+                    <td>{summary ? `${summary.win_rate.toFixed(1)}%` : '—'}</td>
+                    <td>
+                      {summary?.wilson_95
+                        ? `${(summary.wilson_95[0] * 100).toFixed(1)}–${(summary.wilson_95[1] * 100).toFixed(1)}%`
+                        : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <PublicationNote data={data} />
+    </>
+  )
+}
+
+function PublishedCombinations({ data }: { data: PublishedSnapshot }) {
+  const [size, setSize] = useState('all')
+  const [minimum, setMinimum] = useState(1)
+  const combinations = data.snapshot!.statistics.combinations
+  if (!combinations?.length) {
+    return (
+      <div className="state-card" role="status">
+        <h2>Combinações ainda não disponíveis</h2>
+        <p>O snapshot publicado não contém estatísticas avançadas.</p>
+      </div>
+    )
+  }
+  const rows = combinations
+    .filter((row) => row.matches >= minimum && (size === 'all' || row.size === Number(size)))
+    .sort((a, b) => b.matches - a.matches || b.win_rate - a.win_rate)
+  return (
+    <>
+      <div className="filter-bar">
+        <span>{rows.length} composições encontradas</span>
+        <div>
+          <label>
+            Tamanho
+            <select
+              aria-label="Tamanho da composição"
+              value={size}
+              onChange={(e) => setSize(e.target.value)}
+            >
+              <option value="all">Todos</option>
+              {[2, 3, 4, 5].map((value) => (
+                <option key={value} value={value}>
+                  {value} jogadores
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Amostra mínima
+            <select
+              aria-label="Amostra mínima da composição"
+              value={minimum}
+              onChange={(e) => setMinimum(Number(e.target.value))}
+            >
+              {[1, 3, 5, 10].map((value) => (
+                <option key={value} value={value}>
+                  {value} partidas
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Composições de aliados</h2>
+            <p>WR acompanhado de amostra e intervalo de confiança Wilson</p>
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Jogadores</th>
+                <th>Tamanho</th>
+                <th>Partidas</th>
+                <th>Vitórias</th>
+                <th>WR</th>
+                <th>IC 95%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.player_ids.join(':')}>
+                  <td>{row.player_ids.map((id) => playerName(data, id)).join(' + ')}</td>
+                  <td>{row.size}</td>
+                  <td>{row.matches}</td>
+                  <td>{row.wins}</td>
+                  <td>{row.win_rate.toFixed(1)}%</td>
+                  <td>
+                    {row.wilson_95
+                      ? `${(row.wilson_95[0] * 100).toFixed(1)}–${(row.wilson_95[1] * 100).toFixed(1)}%`
+                      : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {rows.length === 0 && (
+          <p className="coverage-note">Nenhuma composição atende aos filtros.</p>
+        )}
+      </section>
+      <PublicationNote data={data} />
+    </>
+  )
+}
+
+function PublishedSynergy({ data }: { data: PublishedSnapshot }) {
+  const [view, setView] = useState<'allies' | 'rivalries'>('allies')
+  const statistics = data.snapshot!.statistics
+  const alliances = statistics.synergy
+  const rivalries = statistics.rivalries
+  const missing = view === 'allies' ? !alliances?.length : !rivalries?.length
+  return (
+    <>
+      <div className="account-tabs" role="group" aria-label="Tipo de comparação">
+        <button aria-pressed={view === 'allies'} onClick={() => setView('allies')}>
+          Aliados
+        </button>
+        <button aria-pressed={view === 'rivalries'} onClick={() => setView('rivalries')}>
+          Confrontos direcionais
+        </button>
+      </div>
+      {missing ? (
+        <div className="state-card" role="status">
+          <h2>Comparações ainda não disponíveis</h2>
+          <p>O snapshot publicado não contém esta análise.</p>
+        </div>
+      ) : view === 'allies' ? (
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Sinergia observada</h2>
+              <p>Ganho = WR juntos − média do WR individual sem o aliado</p>
+            </div>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dupla</th>
+                  <th>Amostra juntos</th>
+                  <th>WR juntos</th>
+                  <th>WR individual sem o aliado</th>
+                  <th>Ganho observado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...alliances!]
+                  .sort((a, b) => b.matches - a.matches)
+                  .map((row) => (
+                    <tr key={row.player_ids.join(':')}>
+                      <td>{row.player_ids.map((id) => playerName(data, id)).join(' + ')}</td>
+                      <td>{row.matches}</td>
+                      <td>{row.win_rate.toFixed(1)}%</td>
+                      <td>
+                        {playerName(data, row.player_ids[0])}:{' '}
+                        {row.first_without.win_rate === null
+                          ? '—'
+                          : `${row.first_without.win_rate.toFixed(1)}%`}
+                        {' · '}
+                        {row.first_without.matches}j
+                        <br />
+                        {playerName(data, row.player_ids[1])}:{' '}
+                        {row.second_without.win_rate === null
+                          ? '—'
+                          : `${row.second_without.win_rate.toFixed(1)}%`}
+                        {' · '}
+                        {row.second_without.matches}j
+                      </td>
+                      <td>{row.gain === null ? '—' : `${row.gain.toFixed(1)} p.p.`}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : (
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Confrontos direcionais</h2>
+              <p>Primeiro jogador venceu como adversário do segundo</p>
+            </div>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jogador</th>
+                  <th>Adversário</th>
+                  <th>Partidas</th>
+                  <th>Vitórias</th>
+                  <th>WR</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...rivalries!]
+                  .sort((a, b) => b.matches - a.matches || b.win_rate - a.win_rate)
+                  .map((row) => (
+                    <tr key={`${row.first_player_id}:${row.second_player_id}`}>
+                      <td>{playerName(data, row.first_player_id)}</td>
+                      <td>{playerName(data, row.second_player_id)}</td>
+                      <td>{row.matches}</td>
+                      <td>{row.wins}</td>
+                      <td>{row.win_rate.toFixed(1)}%</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      <p className="coverage-note">
+        Associação observada não implica causalidade. Confrontos são direcionais e resultados usam
+        somente partidas da publicação atual.
+      </p>
+      <PublicationNote data={data} />
+    </>
+  )
+}
+
+function PublishedSimulator({ data, client }: { data: PublishedSnapshot; client: SupabaseClient }) {
+  const [selected, setSelected] = useState<string[]>([])
+  const [result, setResult] = useState<{
+    radiant: string[]
+    dire: string[]
+    radiant_rating: number
+    dire_rating: number
+    difference: number
+    unrated_player_ids: string[]
+  } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const players = data.snapshot!.catalogs.players
+  async function balance() {
+    setBusy(true)
+    setError(null)
+    setResult(null)
+    try {
+      const response = await accountRequest<{
+        eligible: boolean
+        reason?: string
+        radiant?: string[]
+        dire?: string[]
+        radiant_rating?: number
+        dire_rating?: number
+        difference?: number
+        unrated_player_ids?: string[]
+      }>(client, '/simulator/balance', {
+        method: 'POST',
+        body: JSON.stringify({ player_ids: selected }),
+      })
+      if (
+        !response.eligible ||
+        !response.radiant ||
+        !response.dire ||
+        response.radiant_rating == null ||
+        response.dire_rating == null ||
+        response.difference == null
+      ) {
+        throw new Error(response.reason ?? 'Resposta de balanceamento incompleta.')
+      }
+      setResult({
+        radiant: response.radiant,
+        dire: response.dire,
+        radiant_rating: response.radiant_rating,
+        dire_rating: response.dire_rating,
+        difference: response.difference,
+        unrated_player_ids: response.unrated_player_ids ?? [],
+      })
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Falha ao balancear os times.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  function togglePlayer(playerId: string, checked: boolean) {
+    setSelected((current) =>
+      checked
+        ? current.length < 10
+          ? [...current, playerId]
+          : current
+        : current.filter((id) => id !== playerId),
+    )
+    setResult(null)
+  }
+  return (
+    <>
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Balancear dez jogadores</h2>
+            <p>Busca a menor diferença média entre as 126 divisões distintas 5×5.</p>
+          </div>
+        </div>
+        <div className="published-player-picker">
+          {players.map((player) => (
+            <label key={player.id}>
+              <input
+                type="checkbox"
+                checked={selected.includes(player.id)}
+                disabled={!selected.includes(player.id) && selected.length === 10}
+                onChange={(event) => togglePlayer(player.id, event.target.checked)}
+              />
+              {player.display_name}
+            </label>
+          ))}
+        </div>
+        <p className="coverage-note">
+          Sem histórico Elo, o rating inicial definido é 1500. O cálculo considera somente esta
+          publicação.
+        </p>
+        <p className="coverage-note">{selected.length} de 10 selecionados</p>
+        <div className="catalog-editor">
+          <Button disabled={busy || selected.length !== 10} onClick={() => void balance()}>
+            {busy ? 'Calculando...' : 'Sugerir times'}
+          </Button>
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </section>
+      {result && (
+        <section className="overview-grid">
+          {[
+            { title: 'Radiant', ids: result.radiant, rating: result.radiant_rating },
+            { title: 'Dire', ids: result.dire, rating: result.dire_rating },
+          ].map((team) => (
+            <section className="panel" key={team.title}>
+              <div className="panel-heading">
+                <div>
+                  <h2>{team.title}</h2>
+                  <p>Rating médio {team.rating.toFixed(1)}</p>
+                </div>
+              </div>
+              <div className="published-bar-list">
+                {team.ids.map((id) => (
+                  <div className="published-bar-row" key={id}>
+                    <span>{playerName(data, id)}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+          <p className="coverage-note">
+            Diferença entre times: {result.difference.toFixed(1)} rating. O resultado é uma sugestão
+            estatística, não previsão de vitória.
+          </p>
+          {result.unrated_player_ids.length > 0 && (
+            <p className="coverage-note">
+              {result.unrated_player_ids.length} jogadores sem histórico receberam rating inicial
+              1500.
+            </p>
+          )}
+        </section>
+      )}
       <PublicationNote data={data} />
     </>
   )
