@@ -1,0 +1,42 @@
+# Local development only. These credentials belong only to the disposable local database.
+name: nqs-plus-dota-stats
+services:
+  db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: nqs_demo
+      POSTGRES_USER: nqs_local
+      POSTGRES_PASSWORD: nqs_local_development_only
+    volumes:
+      - postgres_demo:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nqs_local -d nqs_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_ENV: development
+      DEMO_MODE: "true"
+      DATABASE_URL: postgresql+psycopg://nqs_local:nqs_local_development_only@db:5432/nqs_demo
+      CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+    command: >-
+      sh -c "alembic -c backend/alembic.ini upgrade head &&
+      python -m nqs_plus_dota_stats.cli &&
+      uvicorn nqs_plus_dota_stats.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+volumes:
+  postgres_demo:

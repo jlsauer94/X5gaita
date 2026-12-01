@@ -1,0 +1,80 @@
+# Roadmap e critérios de aceite
+
+Atualização FASE 07 (01/12/2026): autorizada pelo pedido seguinte e entregue localmente, com dashboard/perfis sobre o snapshot publicado, filtros, estados vazio/loading/erro e navegação responsiva. [Validações e limites](docs/phase-07-delivery.md). Elo, combinações, replay e APIs externas continuam nas fases previstas; FASE 08 aguarda nova autorização e Supabase real permanece pendente.
+
+Toda fase depende de autorização explícita; finalizar uma fase não autoriza a próxima. Em 01/12/2026 o usuário autorizou incrementalmente 02, 03, 04 e o recorte manual/Excel de 05 sem Dota instalado/replay. FASE 00 documentada; implementações locais validadas em SQLite, PostgreSQL embarcado 18.6 e navegador. O usuário escolheu preparar a configuração sem criar Supabase: homologação de contas/e-mails/callbacks e Data API reais pendente. Docker/PostgreSQL 17 ainda não executados. A entrega não representa homologação pelo administrador.
+
+| Fase | Escopo | Critério verificável para entrega |
+| --- | --- | --- |
+| 00 | Planejamento e arquitetura | Inventário, pesquisa com fontes e limitações, diagramas, modelo, contrato, estratégias, riscos e plano de POC revisados; documentação sem sobrescrever arquivos |
+| 00A | Viabilidade de replay privado | Arquivo autorizado; versão fixada; dez jogadores e dados mínimos conferidos; APIs comparadas quando acessíveis; cobertura/recursos documentados; decisão de fonte sem generalizar suporte |
+| 01 | Replay Parser | Adaptador selecionado produz contrato validado; inválidos/truncados/incompatíveis, bz2, limites, timeout, duplicidade e reprocessamento testados; sem dependência da API web |
+| 02 | Fundação web | FastAPI/React/PostgreSQL/Supabase de desenvolvimento, migrations únicas, tema responsivo e Docker documentado; build e smoke tests; 14 jogadores/100 partidas/1.000 participações sintéticas reproduzíveis e isoladas |
+| 03 | Auth e segurança | Cadastro/login/recuperação/aprovação/bloqueio/vínculo; um ADMIN inicial; testes JWT/RLS/Data API/Storage negam acesso indevido e autopromoção |
+| 04 | Cadastros e administração | CRUD administrativo de jogadores/heróis/aliases/partidas/usuários com validação e auditoria; PLAYER não altera dados oficiais |
+| 05 | Importação híbrida | Replay/API/Excel/manual convergem ao contrato; prévia/mapeamento/aliases, conflitos e duplicidade sem perda; confirmação e rollback transacionais testados; template Excel de três abas |
+| 06 | Motor estatístico | Fórmulas/denominadores e cobertura testados; runs reproduzíveis, snapshot completo, falha preserva publicação e concorrência/rollback verificados |
+| 07 | Dashboard e jogadores | Indicadores, filtros, perfis/histórico e gráficos refletem somente publicação; estados vazio/erro/loading e navegação móvel testados |
+| 08 | Detalhes das partidas | Placar e itens conferíveis, séries/eventos só quando cobertos; unidades/tempo/patch explícitos; sem inferência temporal do placar |
+| 09 | Heróis e draft | Picks/bans/contest/hero pool por universo elegível; cobertura e ordem quando conhecidas; ausência de bans não vira zero |
+| 10 | Composições | 26 combinações/equipe, 52/partida, canonicalização e amostra; rankings/ganho/Wilson validados e comparador por tamanho |
+| 11 | Sinergia e rivalidades | Matriz de aliados simétrica e confrontos direcionais coerentes; grafo/filtros consultam partidas; ganho acompanhado das amostras e limitações |
+| 12 | Elo e rankings | Inicial 1500/K32/escala400; atualização simultânea e ordem persistida; edição/exclusão antiga recalcula histórico; replay do mesmo dataset é idempotente |
+| 13 | Simulador e times | Elo com incerteza; 126 divisões ou 252 orientações conforme modelo; restrições respeitadas/inviabilidade explícita; nenhuma escrita oficial |
+| 14 | Replay Collector | Watcher configurável, estabilidade do download, SQLite persistente/retry/reinício, token limitado/revogável e envio idempotente; processamento requer aprovação oficial separada |
+| 15 | Análises avançadas | Somente campos extraídos e validados; coordenadas/mapa/patch conferidos; wards/objetivos/team fights com metodologia e cobertura documentadas |
+| 16 | Gamificação | Recordes, empates, conquistas idempotentes com regra versionada; temporadas preservam histórico; MVP só com metodologia aprovada |
+| 17 | Exportações | Excel/CSV/PDF/imagens/HTML refletem filtros e publication_id; respeitam privacidade e permissões; totais conferidos |
+| 18 | Auditoria e hospedagem | Revisão de segurança/integração, benchmarks progressivos, backup e restore isolado comprovados; preços atuais avaliados; implantação externa somente autorizada |
+| 19 | ML avançado | Autorização e base suficientes; validação cronológica sem leakage e comparação com Elo/50%, métricas e calibração fora da amostra |
+| 20 | CS2 | Autorização específica; desenho separado de métricas Dota, reaproveitando apenas domínio comum; nenhuma implementação nesta etapa |
+
+## Atualização da FASE 04 — 01/12/2026
+
+O pedido “próxima etapa” após a entrega de 03 autorizou 04. Implementados cadastros administrativos de jogadores, heróis, aliases, contas Steam e rascunhos privados de partidas; edição/arquivamento com revisão e auditoria antes/depois. Usuários continuam gerenciados por aprovação, bloqueio e vínculos da FASE 03. Validação local SQLite/PostgreSQL e UI controlada, sem Supabase real. Partidas completas/estatísticas, importação e publicação permanecem pendentes. Entrega em `docs/phase-04-delivery.md`.
+
+O pedido seguinte autorizou o recorte manual/Excel de 05, descrito abaixo. A ativação da área real continua dependente do Supabase de desenvolvimento, ainda não configurado.
+
+## Atualização da FASE 05 — 01/12/2026
+
+Entregues contrato executável `import-0.1.0`, cadastro manual, XLSX de três abas ou aba única mapeada, aliases/Steam, prévia, detecção conservadora de duplicatas/conflitos, confirmação revalidada e rollback auditado. Originais preservados, alterações concorrentes protegidas e dados ausentes mantidos como null. Testes e limites em `docs/phase-05-delivery.md`.
+
+**Entrega parcial em relação à fase híbrida completa:** adaptadores replay/API externa continuam pendentes de viabilidade e contrato das fases 00A/01. Não foram simulados nem homologados. Partidas confirmadas ficam privadas e aguardam o motor; não há publicação ou ranking real.
+
+Próxima fase proposta: 06, motor estatístico com fórmulas/cobertura, execução reproduzível e publicação de snapshots imutáveis. Aguardar nova autorização. Supabase real permanece pendência operacional separada.
+
+## Dependências e bloqueios
+
+A sequência original segue o mestre V2.0, com a antecipação da FASE 02 autorizada em 01/12/2026. A fonte definitiva continua dependendo de 00A. A fundação usa contrato **exclusivo de demonstração**, separado do contrato de aquisição ainda provisório, sem consolidar parser ou fonte. Publicações oficiais e snapshots serão implementados no motor; Elo e rankings avançados na FASE 12. A prévia da fundação oferece apenas métricas básicas de demonstração, sem simular um motor oficial ou autenticação pronta.
+
+Contas, cadastros e importação manual/Excel entregues como implementação/testes locais, sem contas externas criadas. RLS e migrations PostgreSQL foram executadas em cluster embarcado 18.6; isso não homologa Compose ou Supabase remoto. O próximo passo operacional é disponibilizar um projeto de desenvolvimento autorizado e executar o roteiro de `docs/auth-setup.md`. FASE 06 exige nova autorização. 00A/01 e integração real de 14/15 continuam pendentes. A antecipação não autoriza automaticamente todas as fases independentes do jogo.
+
+JDK 21 e replay autorizado são dependências imediatas da POC Clarity. Ausência de Go só impede execução Manta, não pesquisa. Ausência de Docker não bloqueia documentação. Hospedagem, preços, Auth real e credenciais ficam para suas fases.
+
+## Qualidade transversal
+
+Ao concluir cada fase com código: testes pertinentes, Ruff/Mypy para Python e lint/test/build de frontend quando existir; registrar resultados executados e limitações, sem declarar aprovação de checks ausentes. Testes de segurança, domínio e concorrência verificam comportamento, não apenas espelham implementação.
+
+Dataset sintético futuro: seed fixa, 14 jogadores fictícios, 100 partidas válidas, 1.000 participações, times variáveis, draft coerente e séries explicitamente sintéticas. Casos de erro separados do conjunto válido: zero deaths, amostra pequena, combinações repetidas, aliases, duplicidade, incompletos, bans ausentes, conflito de fontes, revisão antiga, empate e falha de job. Não inserir fixtures inválidas como partidas oficiais.
+
+Benchmarks futuros em 100/1.000/5.000/10.000 partidas: parsing/importação/validação/análise/publicação/API, pico de memória, tamanho de banco/arquivos e configuração. Aumento progressivo conforme recursos disponíveis, sem garantia antecipada.
+
+## Matriz de rastreabilidade do mestre V2.0
+
+| Seções do mestre | Planejamento / fase responsável |
+| --- | --- |
+| 1–4: contexto, identidade, stack, visual | README, architecture; fundação 02 |
+| 5–10: aquisição, viabilidade, parser, coletor, APIs, reconciliação | research, replay-poc, normalized-match, architecture; 00A/01/05/14 |
+| 11: Excel | Contrato comum, confirmação e conflitos em architecture; template/mapeamento/rollback em 05 |
+| 12–14: contas, banco, validação | security-operations, data-model, normalized-match; 02–05 |
+| 15: fórmulas | statistics; 06 |
+| 16–21: dashboard, jogadores, partidas, mapas, heróis, draft | Contrato/cobertura em normalized-match; 07–09/15 |
+| 22–28: composições, sinergia, confrontos, coletivo, ranking, Elo, Wilson | statistics e data-model; 06/10–12 |
+| 29–32: comparador, simulador, gerador, ML | statistics; 07/12/13/19 |
+| 33–35: hall, conquistas, temporadas | Snapshots versionados em architecture; 16 |
+| 36–40: processamento, organização web, API, segurança, auditoria | architecture, security-operations, data-model; 02–06/18 |
+| 41–42: exportações, backup | security-operations; 17/18 |
+| 43–48: estrutura, sintéticos, testes, performance, hospedagem, CS2 | Estrutura mínima atual; ROADMAP e documentos de operação; 02/18/20 |
+| 49–52: roadmap, regras, entrega, solicitação inicial | Este arquivo, AGENTS e phase-00-delivery |
+
+Não criar dezenas de diretórios vazios para módulos futuros. Expandir a estrutura quando existir implementação autorizada e necessária.

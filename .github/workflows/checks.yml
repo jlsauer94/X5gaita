@@ -1,0 +1,53 @@
+name: Foundation and account security checks
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7-alpine
+        env:
+          POSTGRES_DB: nqs_test
+          POSTGRES_USER: nqs_test
+          POSTGRES_PASSWORD: nqs_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nqs_test -d nqs_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r backend/requirements.lock
+      - run: .venv/bin/pip install --no-deps --no-build-isolation -e backend
+      - run: .venv/bin/ruff check backend scripts
+      - run: .venv/bin/ruff format --check backend scripts
+      - run: .venv/bin/mypy --config-file backend/pyproject.toml backend/src/nqs_plus_dota_stats
+      - run: .venv/bin/pytest -c backend/pyproject.toml backend/tests --cov=nqs_plus_dota_stats
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://nqs_test:nqs_ci_only@localhost:5432/nqs_test
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r backend/requirements.lock
+      - run: .venv/bin/pip install --no-deps --no-build-isolation -e backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint && npm run format:check && npm test && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend

@@ -1,0 +1,3215 @@
+# NQS+ DOTA STATS — PROMPT MESTRE DE DESENVOLVIMENTO V2.0
+
+## 1. CONTEXTUALIZAÇÃO
+
+Atue como arquiteto de software sênior, desenvolvedor Full Stack Python, especialista em engenharia de dados, PostgreSQL, Supabase, estatística aplicada, machine learning, segurança web, processamento de replays do Dota 2 e desenvolvimento de plataformas de eSports.
+
+Desenvolva uma aplicação web privada denominada **NQS+ Dota Stats**.
+
+O sistema será utilizado por um grupo de amigos que realiza partidas privadas de Dota 2 no formato 5x5 semanalmente.
+
+Os jogadores são distribuídos aleatoriamente entre as equipes por meio de shuffle.
+
+Não existem equipes permanentes. As composições variam constantemente, permitindo avaliar o desempenho individual, coletivo e as diferentes combinações de jogadores.
+
+O objetivo é construir uma plataforma própria de inteligência competitiva, semelhante conceitualmente ao Dotabuff, OpenDota e STRATZ, porém dedicada exclusivamente às partidas do grupo NQS+.
+
+A plataforma deverá permitir:
+
+- Análise individual dos jogadores.
+- Análise coletiva das equipes.
+- Estatísticas de heróis.
+- Análise de picks e bans.
+- KDA.
+- Net Worth.
+- Evolução econômica durante as partidas.
+- Ranking de jogadores.
+- Rating individual.
+- Histórico de desempenho.
+- Melhores combinações de jogadores.
+- Melhores combinações de heróis.
+- Sinergia entre jogadores.
+- Confrontos entre adversários.
+- Rivalidades.
+- Recordes.
+- Conquistas.
+- Temporadas.
+- Previsão de resultados.
+- Simulação de partidas.
+- Geração de equipes equilibradas.
+- Importação automatizada de partidas.
+
+A aplicação deverá ser acessível pelo navegador em computadores Windows, smartphones e tablets.
+
+Somente o administrador poderá importar dados, editar partidas, executar processamentos oficiais e publicar resultados.
+
+Os demais jogadores poderão criar contas e consultar as estatísticas publicadas.
+
+Preparar a arquitetura para uma futura expansão para Counter-Strike 2, denominada NQS+ CS Stats.
+
+Não implementar CS2 nesta primeira etapa.
+
+---
+
+# 2. IDENTIDADE DO PROJETO
+
+- Nome comercial: NQS+ Dota Stats.
+- Marca principal: NQS+.
+- Repositório: nqs-plus-dota-stats.
+- Pacote Python: nqs_plus_dota_stats.
+- Slogan: Every match. Every player. Every stat.
+- Slogan secundário: Play. Analyze. Evolve.
+- Idioma inicial: português brasileiro.
+- Fuso horário inicial: America/Cuiaba.
+- Versão inicial: 0.1.0.
+
+Armazenar timestamps em UTC.
+
+Utilizar o símbolo "+" na identidade comercial, mas não nos identificadores técnicos, diretórios ou pacotes Python.
+
+Preparar internacionalização futura.
+
+---
+
+# 3. STACK TECNOLÓGICA
+
+## 3.1 Backend
+
+- Python 3.12.
+- FastAPI.
+- Pydantic.
+- SQLAlchemy 2.
+- Alembic.
+- PostgreSQL.
+- Supabase.
+- Uvicorn.
+- HTTPX.
+
+## 3.2 Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide Icons.
+- Plotly.js.
+- TanStack Table.
+- TanStack Query.
+
+## 3.3 Processamento de dados
+
+- Pandas.
+- NumPy.
+- SciPy.
+- Statsmodels.
+- Scikit-learn.
+- OpenPyXL.
+- NetworkX.
+- PyArrow, quando necessário.
+
+## 3.4 Processamento de replays
+
+Avaliar:
+
+- Clarity, desenvolvido em Java.
+- Manta, desenvolvido em Go.
+- OpenDota Core como referência técnica.
+- Outras bibliotecas mantidas e compatíveis com os replays atuais.
+
+Priorizar inicialmente Clarity, condicionado à validação técnica com replays reais.
+
+Utilizar Java exclusivamente como componente de interpretação dos arquivos de replay, caso seja a alternativa escolhida.
+
+Manter Python como linguagem principal da aplicação, das regras de negócio e das análises estatísticas.
+
+## 3.5 Coletor Windows
+
+- Python.
+- Watchdog.
+- HTTPX.
+- SQLite para fila local, se necessário.
+- PySide6 para uma eventual interface gráfica.
+- PyInstaller para distribuição futura.
+
+## 3.6 Autenticação
+
+- Supabase Auth.
+- PostgreSQL.
+- Row Level Security.
+- Supabase Storage, quando necessário.
+
+## 3.7 Qualidade
+
+- Pytest.
+- Pytest-cov.
+- Ruff.
+- Mypy.
+- Vitest.
+- Playwright.
+- ESLint.
+- Prettier.
+
+## 3.8 Infraestrutura
+
+- Git.
+- GitHub.
+- Docker.
+- Docker Compose.
+- GitHub Actions.
+- Variáveis de ambiente.
+
+Priorizar infraestrutura simples, gratuita ou de baixo custo.
+
+Não contratar serviços sem autorização.
+
+Não criar microsserviços desnecessários.
+
+---
+
+# 4. IDENTIDADE VISUAL
+
+Desenvolver uma interface gamer moderna, profissional e competitiva.
+
+Utilizar como referências conceituais Dotabuff, OpenDota, STRATZ e FACEIT, sem copiar suas identidades visuais.
+
+## Paleta
+
+- Fundo principal: #0D0F14.
+- Fundo secundário: #1B1F29.
+- Superfícies elevadas: #252A36.
+- Bordas: #303644.
+- Vermelho NQS+: #DC4242.
+- Texto principal: #F1F5F9.
+- Texto secundário: #94A3B8.
+- Vitórias: #22C55E.
+- Derrotas: #EF4444.
+- Conquistas: #F5C451.
+- Informações: #3B82F6.
+- Destaques estatísticos: #A78BFA.
+
+## Interface
+
+- Tema escuro.
+- Menu lateral recolhível.
+- Navegação responsiva.
+- Cards estatísticos.
+- Gráficos interativos.
+- Tabelas ordenáveis.
+- Filtros dinâmicos.
+- Avatares.
+- Imagens de heróis obtidas de fontes permitidas.
+- Tooltips.
+- Indicadores de tendência.
+- Animações discretas.
+- Skeleton loading.
+- Estados vazios.
+- Mensagens de erro claras.
+- Acessibilidade.
+- Compatibilidade com smartphones.
+
+Não utilizar logotipos oficiais da Valve ou do Dota 2 como identidade própria.
+
+---
+
+# 5. ESTRATÉGIA DE AQUISIÇÃO DOS DADOS
+
+O sistema deverá possuir uma arquitetura híbrida de importação.
+
+## Fontes candidatas
+
+1. Replay local do Dota 2.
+2. Upload manual de replay.
+3. OpenDota API.
+4. Steam Web API.
+5. STRATZ API.
+6. Excel.
+7. Cadastro manual administrativo.
+
+A prioridade definitiva deverá ser determinada após a prova de conceito.
+
+Para partidas privadas, considerar o replay como principal candidato, pois as APIs públicas podem não disponibilizar informações de lobbies personalizados.
+
+Não assumir que partidas privadas estarão disponíveis nas APIs.
+
+Não assumir que todos os campos estarão disponíveis nos replays.
+
+Criar uma interface padronizada de importação, permitindo que diferentes fontes alimentem o mesmo modelo de dados.
+
+Exemplo conceitual:
+
+- ReplayDataSource.
+- OpenDotaDataSource.
+- SteamDataSource.
+- StratzDataSource.
+- ExcelDataSource.
+- ManualDataSource.
+
+Todas as fontes deverão retornar uma estrutura normalizada de partida.
+
+O motor estatístico não deverá depender diretamente do formato de origem.
+
+---
+
+# 6. FASE DE VIABILIDADE TÉCNICA DOS REPLAYS
+
+Antes de desenvolver a aplicação completa, executar uma prova de conceito.
+
+## 6.1 Investigação
+
+Consultar documentação oficial e repositórios atualizados sobre:
+
+- Formato DEM do Dota 2.
+- Formato Source 2.
+- Clarity.
+- Manta.
+- OpenDota Core.
+- Steam Web API.
+- OpenDota API.
+- STRATZ GraphQL.
+- Disponibilidade de replays de partidas privadas.
+- Compatibilidade com patches atuais.
+- Licenças das bibliotecas.
+- Limitações conhecidas.
+
+Registrar fontes, versões, datas e evidências.
+
+Não inventar endpoints, métodos ou capacidades.
+
+## 6.2 Teste de partida privada
+
+Solicitar ao administrador:
+
+- Um replay real de partida privada.
+- Match ID.
+- Print do placar final, quando disponível.
+
+Testar:
+
+- Leitura do arquivo.
+- Identificação do formato.
+- Descompactação.
+- Compatibilidade com Source 2.
+- Identificação dos jogadores.
+- Identificação das equipes.
+- Identificação dos heróis.
+- Identificação do resultado.
+- Extração das estatísticas.
+- Extração do draft.
+- Extração de séries temporais.
+
+## 6.3 Comparação com APIs
+
+Consultar o mesmo Match ID nas fontes disponíveis.
+
+Comparar:
+
+- Disponibilidade.
+- Completude.
+- Consistência.
+- Tempo de resposta.
+- Limitações.
+- Necessidade de autenticação.
+- Dependência de serviços externos.
+
+## 6.4 Critérios mínimos de aprovação
+
+A prova de conceito deverá verificar se é possível extrair corretamente:
+
+- Dez jogadores.
+- Duas equipes.
+- Cinco jogadores por equipe.
+- Herói de cada jogador.
+- Resultado.
+- Kills.
+- Deaths.
+- Assists.
+- Net Worth final.
+- Identificador da partida ou identificador alternativo confiável.
+
+Picks e bans deverão ser avaliados separadamente.
+
+Se informações de bans não estiverem disponíveis, registrar essa limitação.
+
+Não preencher campos ausentes com valores inventados.
+
+## 6.5 Relatório da prova de conceito
+
+Apresentar:
+
+- Parser utilizado.
+- Versão.
+- Dependências.
+- Campos extraídos.
+- Campos indisponíveis.
+- Divergências com o placar.
+- Tempo de processamento.
+- Consumo de memória.
+- Tamanho do replay.
+- Tamanho do JSON gerado.
+- Compatibilidade observada.
+- Riscos.
+- Recomendação de arquitetura.
+
+Não declarar compatibilidade universal com partidas privadas após testar somente um arquivo.
+
+Caso não exista replay real disponível, preparar a prova de conceito e registrar a validação como pendente.
+
+---
+
+# 7. PROCESSAMENTO DOS REPLAYS
+
+Criar um componente isolado denominado NQS+ Replay Parser.
+
+## Formatos
+
+- .dem.
+- .dem.bz2.
+- Outros formatos somente após validação.
+
+## Fluxo
+
+1. Receber arquivo.
+2. Validar formato.
+3. Calcular SHA-256.
+4. Identificar duplicidades.
+5. Descompactar, quando necessário.
+6. Executar parser.
+7. Extrair metadados.
+8. Extrair jogadores.
+9. Extrair equipes.
+10. Extrair resultado.
+11. Extrair draft.
+12. Extrair estatísticas finais.
+13. Extrair séries temporais disponíveis.
+14. Extrair eventos disponíveis.
+15. Gerar JSON normalizado.
+16. Validar dados.
+17. Registrar origem e versão do parser.
+18. Disponibilizar prévia administrativa.
+19. Importar mediante autorização.
+
+## Dados básicos
+
+- Match ID.
+- Data.
+- Horário.
+- Duração.
+- Patch.
+- Modo de jogo.
+- Tipo de lobby.
+- Equipe vencedora.
+- Steam Account ID.
+- SteamID64, quando disponível.
+- Nickname.
+- Hero ID.
+- Nome do herói.
+- Radiant ou Dire.
+- Kills.
+- Deaths.
+- Assists.
+- Net Worth.
+- GPM.
+- XPM.
+- Last hits.
+- Denies.
+- Nível.
+- Dano causado.
+- Dano em torres.
+- Cura.
+- Itens finais.
+- Picks.
+- Bans.
+
+## Dados avançados
+
+Extrair quando tecnicamente disponíveis e validados:
+
+- Net Worth ao longo do tempo.
+- Ouro acumulado.
+- Experiência acumulada.
+- Evolução de nível.
+- Compra de itens.
+- Uso de habilidades.
+- Eventos de combate.
+- Localização dos jogadores.
+- Localização das mortes.
+- Wards posicionadas.
+- Wards destruídas.
+- Roshan.
+- Torres destruídas.
+- Barracas destruídas.
+- Buybacks.
+- Objetivos.
+- Eventos de team fight.
+- Participação em objetivos.
+- Eventos de runas.
+- Eventos de neutral items.
+- Informações de lane.
+- Distribuição de farm.
+
+Não assumir que todos esses dados são diretamente fornecidos pelo parser.
+
+Documentar quais métricas são extraídas e quais precisam ser derivadas.
+
+## Segurança do parser
+
+- Executar em processo isolado.
+- Não executar arquivos recebidos como código.
+- Limitar tamanho de arquivo.
+- Limitar tamanho descompactado.
+- Limitar memória.
+- Limitar tempo de execução.
+- Validar caminhos.
+- Utilizar diretórios temporários controlados.
+- Capturar stdout e stderr.
+- Registrar falhas.
+- Remover arquivos temporários com segurança.
+- Não expor caminhos locais ou segredos aos usuários.
+
+## Versionamento
+
+Registrar:
+
+- Nome do parser.
+- Versão do parser.
+- Versão do esquema JSON.
+- Hash do replay.
+- Data do processamento.
+- Status.
+- Campos extraídos.
+- Campos ausentes.
+- Advertências.
+
+Permitir reprocessar replays antigos quando houver atualização do parser.
+
+---
+
+# 8. NQS+ REPLAY COLLECTOR — WINDOWS
+
+Desenvolver posteriormente um programa auxiliar para Windows.
+
+Objetivo: automatizar a coleta de replays baixados pelo administrador.
+
+## 8.1 Monitoramento
+
+Monitorar a pasta de replays do Dota 2.
+
+Possível localização:
+
+C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota\replays
+
+Não fixar esse caminho.
+
+Permitir:
+
+- Seleção manual da pasta.
+- Identificação de bibliotecas Steam alternativas.
+- Monitoramento de múltiplas pastas.
+- Detecção de novos arquivos.
+- Identificação de arquivos modificados.
+- Verificação de estabilidade do tamanho.
+- Identificação de arquivos ainda em download.
+
+Utilizar Watchdog ou mecanismo equivalente.
+
+## 8.2 Processamento
+
+Quando um novo replay for identificado:
+
+1. Aguardar conclusão do download.
+2. Validar o arquivo.
+3. Calcular hash.
+4. Verificar duplicidades.
+5. Processar localmente, quando configurado.
+6. Gerar JSON normalizado.
+7. Enviar os dados ao backend.
+8. Registrar resposta.
+9. Atualizar status local.
+10. Aguardar aprovação administrativa.
+
+## 8.3 Modos de operação
+
+### Modo A — Processamento local
+
+- Replay permanece no computador.
+- Parser executado localmente.
+- JSON enviado ao backend.
+- Menor consumo de armazenamento e transferência.
+
+### Modo B — Processamento remoto
+
+- Replay enviado ao backend.
+- Parser executado no servidor.
+- Resultados armazenados no banco.
+
+### Modo C — Importação manual
+
+- Administrador seleciona o replay.
+- Processamento iniciado manualmente.
+
+Priorizar o processamento local se for mais econômico e confiável.
+
+## 8.4 Fila local
+
+Implementar:
+
+- Fila persistente.
+- Tentativas automáticas com backoff.
+- Recuperação após reinicialização.
+- Tratamento de falhas de conexão.
+- Prevenção de duplicidades.
+- Registro de erros.
+- Histórico de arquivos processados.
+- Cancelamento.
+- Reprocessamento autorizado.
+
+## 8.5 Segurança
+
+- Autenticação específica para o coletor.
+- Token revogável e limitado.
+- Armazenamento seguro de credenciais.
+- Comunicação HTTPS.
+- Permissões mínimas.
+- Não armazenar service_role do Supabase no coletor.
+- Não acessar memória do jogo.
+- Não modificar arquivos do jogo.
+- Não interferir no funcionamento do Dota 2.
+- Não interagir com mecanismos anticheat.
+- Não automatizar ações dentro da partida.
+
+## 8.6 Interface futura
+
+Criar uma interface simples:
+
+- Status da conexão.
+- Pasta monitorada.
+- Replays detectados.
+- Replays processados.
+- Replays pendentes.
+- Erros.
+- Última sincronização.
+- Botão de processamento manual.
+- Configurações.
+- Logs.
+
+Permitir execução na bandeja do Windows.
+
+A inicialização automática com o Windows deverá ser opcional.
+
+---
+
+# 9. INTEGRAÇÃO COM APIS
+
+## 9.1 OpenDota
+
+Avaliar a API REST do OpenDota.
+
+Documentação:
+
+https://docs.opendota.com/
+
+Endpoint candidato:
+
+GET https://api.opendota.com/api/matches/{match_id}
+
+Consultar:
+
+- Metadados da partida.
+- Jogadores.
+- Heróis.
+- Estatísticas finais.
+- Picks e bans.
+- Dados avançados disponíveis.
+
+Não assumir que partidas privadas serão retornadas.
+
+## 9.2 Steam Web API
+
+Consultar documentação oficial.
+
+Avaliar endpoints de:
+
+- Detalhes de partidas.
+- Histórico.
+- Identificação de jogadores.
+- Catálogo de heróis, quando disponível.
+
+Não assumir que endpoints históricos permanecem funcionais.
+
+## 9.3 STRATZ
+
+Avaliar integração GraphQL.
+
+Verificar:
+
+- Autenticação.
+- Limites.
+- Termos de uso.
+- Campos disponíveis.
+- Compatibilidade com partidas privadas.
+
+## 9.4 Regras de integração
+
+- Timeout.
+- Retry com backoff.
+- Rate limiting.
+- Cache.
+- Registro de origem.
+- Tratamento de erros HTTP.
+- Tratamento de respostas incompletas.
+- Proteção de chaves.
+- Versionamento.
+- Prevenção de duplicidades.
+- Respeito aos termos de uso.
+
+Não realizar consultas excessivas.
+
+Não utilizar mecanismos para contornar restrições de acesso.
+
+---
+
+# 10. RECONCILIAÇÃO ENTRE FONTES
+
+Uma mesma partida poderá ser importada por replay, API ou Excel.
+
+O sistema deverá reconhecer que se trata da mesma partida.
+
+Utilizar:
+
+- Match ID.
+- Identificadores dos jogadores.
+- Data e horário.
+- Equipes.
+- Heróis.
+- Hash do replay.
+- Hash dos arquivos importados.
+
+Não depender exclusivamente de hash de arquivo.
+
+Criar mecanismo de identificação de possíveis duplicidades quando o Match ID estiver ausente.
+
+Não mesclar automaticamente partidas ambíguas.
+
+## Conflitos
+
+Caso duas fontes apresentem valores diferentes:
+
+- Preservar os valores originais.
+- Registrar a origem.
+- Identificar a divergência.
+- Apresentar ao administrador.
+- Aplicar política de prioridade validada.
+- Permitir correção autorizada.
+- Registrar auditoria.
+
+Não sobrescrever dados silenciosamente.
+
+Manter rastreabilidade por campo quando necessário.
+
+---
+
+# 11. IMPORTAÇÃO EXCEL
+
+Manter Excel como fonte alternativa, contingência e importação de histórico antigo.
+
+Criar modelo recomendado com três abas.
+
+## Aba PARTIDAS
+
+- ID_PARTIDA.
+- DATA.
+- HORARIO.
+- JOGO.
+- DURACAO_MINUTOS.
+- TIME_VENCEDOR.
+- PATCH.
+- TEMPORADA.
+- MODO.
+- OBSERVACOES.
+
+## Aba JOGADORES
+
+Cada linha representa a participação de um jogador.
+
+- ID_PARTIDA.
+- STEAM_ACCOUNT_ID.
+- JOGADOR.
+- TIME.
+- HEROI.
+- K.
+- D.
+- A.
+- NETWORTH.
+- RESULTADO.
+- POSICAO.
+- GPM.
+- XPM.
+- LAST_HITS.
+- DENIES.
+- HERO_DAMAGE.
+- TOWER_DAMAGE.
+- HERO_HEALING.
+
+## Aba DRAFT
+
+- ID_PARTIDA.
+- TIPO.
+- HEROI.
+- TIME.
+- ORDEM.
+- FASE.
+
+TIPO deverá aceitar PICK ou BAN.
+
+Permitir também planilhas de uma única aba, mediante mapeamento.
+
+Reconhecer colunas alternativas:
+
+- Bans.
+- Picks.
+- Win.
+- Lose.
+- NetWorth.
+- K.
+- D.
+- A.
+- Player.
+- Jogador.
+- Data.
+- Match ID.
+- Team.
+- Hero.
+
+## Assistente de importação
+
+- Upload.
+- Drag and drop.
+- Pré-visualização.
+- Mapeamento de colunas.
+- Validação.
+- Normalização.
+- Identificação de aliases.
+- Identificação de duplicidades.
+- Relatório de erros.
+- Histórico.
+- Rollback.
+- Download de modelo.
+- Confirmação administrativa.
+
+Não inventar informações ausentes.
+
+---
+
+# 12. AUTENTICAÇÃO E PERMISSÕES
+
+Utilizar Supabase Auth.
+
+Implementar:
+
+- Cadastro.
+- Login.
+- Logout.
+- Confirmação de e-mail.
+- Recuperação de senha.
+- Alteração de senha.
+- Avatar.
+- Sessão persistente.
+- Aprovação administrativa.
+- Bloqueio.
+
+## ADMIN
+
+Inicialmente somente uma conta administrativa.
+
+Permissões:
+
+- Importar replays.
+- Importar Excel.
+- Importar por API.
+- Autorizar coletores.
+- Cadastrar jogadores.
+- Editar jogadores.
+- Gerenciar aliases.
+- Vincular contas.
+- Gerenciar partidas.
+- Corrigir estatísticas.
+- Excluir partidas.
+- Executar processamentos.
+- Reprocessar histórico.
+- Recalcular ratings.
+- Treinar modelos.
+- Publicar resultados.
+- Gerenciar temporadas.
+- Gerenciar conquistas.
+- Gerenciar backups.
+- Consultar auditoria.
+- Gerenciar usuários.
+
+## PLAYER
+
+Permissões:
+
+- Consultar estatísticas publicadas.
+- Consultar todos os jogadores.
+- Consultar partidas.
+- Consultar heróis.
+- Consultar rankings.
+- Consultar combinações.
+- Consultar sinergia.
+- Consultar rivalidades.
+- Comparar jogadores.
+- Simular partidas.
+- Gerar times.
+- Consultar conquistas.
+- Personalizar o próprio perfil.
+
+Não poderá alterar informações competitivas oficiais.
+
+## PENDING
+
+Conta aguardando aprovação.
+
+Sem acesso aos dados privados.
+
+## BLOCKED
+
+Conta bloqueada.
+
+Sem acesso aos dados protegidos.
+
+## Vinculação de identidade
+
+Separar:
+
+- Usuário autenticado.
+- Jogador competitivo.
+- Steam Account ID.
+- SteamID64.
+- Nicknames.
+- Aliases.
+
+Permitir cadastrar jogadores antes da criação de contas.
+
+A vinculação entre conta e perfil competitivo dependerá de aprovação administrativa.
+
+Não permitir apropriação automática de perfis.
+
+---
+
+# 13. BANCO DE DADOS
+
+Utilizar PostgreSQL via Supabase.
+
+Avaliar o seguinte modelo relacional.
+
+## Usuários
+
+- profiles
+- user_roles
+- player_account_links
+- account_link_requests
+- user_preferences
+- collector_credentials
+
+## Cadastros
+
+- games
+- players
+- player_steam_accounts
+- player_aliases
+- heroes
+- hero_aliases
+- items
+- patches
+- seasons
+
+## Partidas
+
+- matches
+- match_teams
+- match_players
+- match_drafts
+- match_player_items
+- match_sources
+
+## Replays
+
+- replay_files
+- replay_processing_runs
+- replay_parser_versions
+- replay_processing_errors
+- replay_field_provenance
+
+## Dados temporais
+
+- match_player_timeseries
+- match_team_timeseries
+- match_events
+- match_objectives
+- match_wards
+- match_deaths
+- match_item_purchases
+- match_teamfights
+
+## Importação
+
+- import_batches
+- import_files
+- import_errors
+- import_conflicts
+
+## Estatísticas
+
+- player_statistics
+- player_hero_statistics
+- hero_statistics
+- draft_statistics
+- team_statistics
+- player_combinations
+- combination_members
+- combination_occurrences
+- combination_statistics
+- player_synergy
+- player_matchups
+- player_ratings
+- rating_history
+- player_records
+
+## Processamento
+
+- analysis_runs
+- analysis_run_logs
+- publication_versions
+- published_statistics
+- prediction_models
+- model_evaluations
+
+## Gamificação
+
+- achievements
+- player_achievements
+- achievement_history
+
+## Administração
+
+- application_settings
+- audit_logs
+- backup_history
+
+A estrutura é uma referência.
+
+Avaliar quais entidades realmente precisam de tabelas físicas, views ou materialized views.
+
+Evitar redundância.
+
+Avaliar armazenamento eficiente para séries temporais e eventos.
+
+Não armazenar indiscriminadamente todos os ticks do replay no PostgreSQL.
+
+Considerar agregações por minuto, eventos relevantes e arquivos compactados quando justificável.
+
+## Regras
+
+- Uma partida possui duas equipes.
+- Cada equipe possui cinco jogadores.
+- Um jogador pode participar de várias partidas.
+- Cada participação possui um herói.
+- Cada jogador pode possuir aliases.
+- Cada partida pode possuir múltiplas fontes.
+- Cada processamento possui versão.
+- Cada publicação aponta para uma execução validada.
+- Não existem equipes permanentes como requisito.
+
+Implementar constraints, índices, chaves estrangeiras e migrations.
+
+Definir uma única fonte de verdade para migrations.
+
+---
+
+# 14. VALIDAÇÃO DOS DADOS
+
+Validar:
+
+- Dez jogadores por partida.
+- Cinco jogadores por equipe.
+- Jogadores duplicados.
+- Jogadores presentes nas duas equipes.
+- Identificadores duplicados.
+- Heróis duplicados quando proibidos.
+- Heróis escolhidos e banidos simultaneamente quando proibido.
+- Resultado inconsistente.
+- Duas equipes vencedoras.
+- Ausência de vencedor.
+- Kills negativas.
+- Deaths negativas.
+- Assists negativas.
+- Net Worth negativo.
+- Duração inválida.
+- Datas inválidas.
+- Séries temporais fora da duração.
+- Eventos duplicados.
+- Draft inconsistente.
+- Partidas incompletas.
+- Dados incompatíveis com o modo de jogo.
+
+Diferenciar:
+
+- Erros impeditivos.
+- Advertências.
+- Informações.
+
+Não descartar registros silenciosamente.
+
+Não substituir dados desconhecidos por zero.
+
+Não publicar partidas incompletas como partidas válidas sem regra explícita e autorização.
+
+---
+
+# 15. MOTOR ESTATÍSTICO
+
+Centralizar todas as fórmulas em Python.
+
+Criar funções independentes da API e da interface.
+
+## Win Rate
+
+WR = Vitórias / Partidas × 100
+
+## KDA por partida
+
+KDA = (K + A) / max(D, 1)
+
+## KDA agregado
+
+KDA agregado = (Soma de K + Soma de A) / max(Soma de D, 1)
+
+## KDA médio
+
+Média dos KDAs individuais por partida.
+
+Não confundir KDA médio com KDA agregado.
+
+## Kill Participation
+
+KP = (Kills + Assists) / Kills totais da equipe × 100
+
+## Kill Share
+
+KS = Kills do jogador / Kills totais da equipe × 100
+
+## Net Worth Share
+
+NWS = Net Worth individual / Net Worth total da equipe × 100
+
+## Net Worth por minuto
+
+NWPM = Net Worth final / Duração em minutos
+
+Não confundir NWPM com GPM.
+
+## Estatísticas descritivas
+
+- Soma.
+- Média.
+- Mediana.
+- Mínimo.
+- Máximo.
+- Desvio padrão.
+- Variância.
+- Coeficiente de variação, quando aplicável.
+- Intervalo interquartil.
+- P10.
+- P25.
+- P50.
+- P75.
+- P90.
+
+## Regras
+
+- Não arredondar cálculos intermediários.
+- Tratar divisões por zero.
+- Tratar valores ausentes.
+- Documentar denominadores.
+- Exibir tamanho da amostra.
+- Exibir cobertura dos dados.
+- Não misturar métricas incompatíveis.
+- Não interpretar correlação como causalidade.
+
+---
+
+# 16. DASHBOARD GERAL
+
+Criar uma página inicial com indicadores consolidados.
+
+## Indicadores
+
+- Total de partidas.
+- Total de jogadores.
+- Total de participações.
+- Total de heróis utilizados.
+- Total de heróis banidos.
+- Total de kills.
+- Total de deaths.
+- Total de assists.
+- Duração média.
+- Net Worth acumulado.
+- Jogador com maior rating.
+- Jogador com maior Win Rate.
+- Jogador com maior KDA.
+- Herói mais utilizado.
+- Herói mais banido.
+- Melhor dupla.
+- Melhor trio.
+- Melhor quarteto.
+- Melhor quinteto.
+- Maior sequência de vitórias.
+- Última partida.
+- Última atualização.
+
+## Gráficos
+
+- Partidas por semana.
+- Partidas por mês.
+- Win Rate por jogador.
+- Ranking Elo.
+- Ranking KDA.
+- Net Worth médio.
+- Heróis mais pickados.
+- Heróis mais banidos.
+- Heróis com maior Win Rate.
+- Radiant versus Dire.
+- Evolução de jogadores.
+- Melhores combinações.
+- Matriz de sinergia.
+- Histórico recente.
+
+## Filtros
+
+- Período.
+- Temporada.
+- Jogador.
+- Herói.
+- Patch.
+- Resultado.
+- Lado.
+- Posição, quando disponível.
+- Quantidade mínima de partidas.
+
+---
+
+# 17. PERFIL INDIVIDUAL DOS JOGADORES
+
+Criar página detalhada para cada jogador.
+
+## Indicadores
+
+- Partidas disputadas.
+- Vitórias.
+- Derrotas.
+- Win Rate.
+- Rating atual.
+- Melhor rating.
+- Pior rating.
+- Posição no ranking.
+- Kills totais.
+- Deaths totais.
+- Assists totais.
+- Kills médias.
+- Deaths médias.
+- Assists médias.
+- KDA agregado.
+- KDA médio.
+- Net Worth médio.
+- Net Worth mediano.
+- Net Worth máximo.
+- Net Worth em vitórias.
+- Net Worth em derrotas.
+- GPM.
+- XPM.
+- Last hits.
+- Denies.
+- Dano causado.
+- Dano recebido, quando disponível.
+- Dano em torres.
+- Cura.
+- Kill Participation.
+- Kill Share.
+- Net Worth Share.
+- Maior sequência de vitórias.
+- Maior sequência de derrotas.
+- Sequência atual.
+- Win Rate nas últimas 5 partidas.
+- Win Rate nas últimas 10 partidas.
+- Win Rate nas últimas 20 partidas.
+- Quantidade de heróis utilizados.
+- Herói favorito.
+- Melhor herói.
+- Melhor aliado.
+- Pior aliado.
+- Adversário favorito.
+- Adversário mais difícil.
+
+## Gráficos
+
+- Evolução do rating.
+- Evolução do KDA.
+- Evolução do Win Rate.
+- Evolução do Net Worth.
+- Kills, deaths e assists por partida.
+- Distribuição de desempenho.
+- Boxplots.
+- Desempenho por herói.
+- Desempenho por posição.
+- Desempenho em vitórias e derrotas.
+- Comparação com a média do grupo.
+- Desempenho recente versus histórico.
+- Calendário de partidas.
+- Histórico de resultados.
+
+---
+
+# 18. ANÁLISE DETALHADA DE PARTIDAS
+
+Criar uma página específica para cada partida.
+
+## Resumo
+
+- Match ID.
+- Data.
+- Duração.
+- Patch.
+- Modo.
+- Resultado.
+- Equipe Radiant.
+- Equipe Dire.
+- Placar final.
+- Heróis.
+- Jogadores.
+- Itens finais.
+- Estatísticas individuais.
+- Estatísticas coletivas.
+
+## Tabela de jogadores
+
+- Herói.
+- Jogador.
+- K.
+- D.
+- A.
+- KDA.
+- Net Worth.
+- GPM.
+- XPM.
+- Last hits.
+- Denies.
+- Dano em heróis.
+- Dano em torres.
+- Cura.
+- Kill Participation.
+- Itens.
+
+## Gráficos avançados
+
+Quando os dados estiverem disponíveis:
+
+- Vantagem econômica Radiant versus Dire.
+- Vantagem de experiência.
+- Evolução do Net Worth individual.
+- Evolução de nível.
+- Evolução de last hits.
+- Distribuição de dano.
+- Distribuição de farm.
+- Participação nas kills.
+- Participação nos objetivos.
+- Linha do tempo de mortes.
+- Linha do tempo de compra de itens.
+- Linha do tempo de objetivos.
+- Linha do tempo de Roshan.
+- Linha do tempo de buybacks.
+- Eventos de team fight.
+
+## Indicadores avançados
+
+- Maior vantagem econômica.
+- Maior desvantagem econômica.
+- Momento da maior vantagem.
+- Mudanças de liderança.
+- Viradas econômicas.
+- Desempenho por fase da partida.
+- Desempenho early game.
+- Desempenho mid game.
+- Desempenho late game.
+
+Definir os intervalos das fases de forma configurável.
+
+Não inferir acontecimentos temporais a partir apenas do placar final.
+
+---
+
+# 19. MAPAS E ANÁLISES ESPACIAIS
+
+Preparar módulo avançado para informações de posicionamento.
+
+Implementar somente após validar a extração de coordenadas.
+
+Possibilidades:
+
+- Mapa de mortes.
+- Mapa de kills.
+- Mapa de wards.
+- Mapa de movimentação.
+- Heatmap de posicionamento.
+- Heatmap de farm.
+- Distribuição por lanes.
+- Posicionamento durante team fights.
+- Regiões de maior atividade.
+- Controle territorial estimado.
+
+Validar:
+
+- Sistema de coordenadas.
+- Transformação para imagem do mapa.
+- Orientação.
+- Limites.
+- Mudanças de mapa entre patches.
+
+Não apresentar mapas incorretos devido a transformações não validadas.
+
+Não denominar presença de jogadores como controle territorial comprovado sem metodologia definida.
+
+---
+
+# 20. ESTATÍSTICAS DE HERÓIS
+
+Criar página geral e página individual por herói.
+
+## Indicadores
+
+- Picks.
+- Bans.
+- Partidas.
+- Vitórias.
+- Derrotas.
+- Pick Rate.
+- Ban Rate.
+- Contest Rate.
+- Win Rate.
+- KDA médio.
+- KDA agregado.
+- Kills médias.
+- Deaths médias.
+- Assists médias.
+- Net Worth médio.
+- GPM médio.
+- XPM médio.
+- Jogadores que utilizaram.
+- Jogador que mais utiliza.
+- Melhor jogador no herói.
+- Desempenho por patch.
+- Desempenho por temporada.
+- Desempenho por lado.
+- Evolução temporal.
+
+## Fórmulas
+
+Pick Rate = Partidas com o herói escolhido / Partidas elegíveis × 100
+
+Ban Rate = Partidas com o herói banido / Partidas com dados completos de bans × 100
+
+Contest Rate = Partidas com o herói escolhido ou banido / Partidas com draft completo × 100
+
+Win Rate = Vitórias do herói / Participações do herói × 100
+
+Calcular numerador e denominador utilizando o mesmo universo elegível.
+
+Exibir cobertura dos dados.
+
+Não interpretar ausência de bans como zero bans.
+
+---
+
+# 21. ANÁLISE DE DRAFT
+
+Criar módulo específico para picks e bans.
+
+Analisar:
+
+- Heróis mais pickados.
+- Heróis mais banidos.
+- Heróis mais contestados.
+- Picks por jogador.
+- Picks por equipe.
+- Bans por equipe.
+- Picks por patch.
+- Bans por patch.
+- Evolução temporal.
+- Ordem de seleção.
+- Fases do draft.
+- Win Rate por herói.
+- Combinações de heróis aliados.
+- Confrontos entre heróis.
+- Sinergia de heróis.
+- Composições completas.
+- Diversidade de heróis.
+- Hero Pool de cada jogador.
+
+Não atribuir bans a jogadores específicos quando essa informação não existir.
+
+Não contabilizar picks duplicados entre o draft e os registros individuais.
+
+---
+
+# 22. INTELIGÊNCIA DE COMPOSIÇÕES DE JOGADORES
+
+Este será um dos principais diferenciais do NQS+ Dota Stats.
+
+Identificar quais combinações de jogadores ganham mais partidas.
+
+## Geração de combinações
+
+Utilizar itertools.combinations.
+
+Para cada equipe de cinco jogadores:
+
+- Duplas: 10.
+- Trios: 10.
+- Quartetos: 5.
+- Quintetos: 1.
+
+Total:
+
+- 26 combinações por equipe.
+- 52 ocorrências por partida.
+
+Utilizar IDs ordenados e chaves canônicas.
+
+A+B deverá ser equivalente a B+A.
+
+Não misturar adversários em combinações de aliados.
+
+## Estatísticas
+
+Para cada combinação:
+
+- Integrantes.
+- Partidas juntos.
+- Vitórias.
+- Derrotas.
+- Win Rate.
+- Kills.
+- Deaths.
+- Assists.
+- KDA.
+- Net Worth.
+- GPM.
+- XPM.
+- Kill Participation.
+- Maior sequência de vitórias.
+- Maior sequência de derrotas.
+- Primeira partida juntos.
+- Última partida juntos.
+- Win Rate recente.
+- Rating médio.
+- Intervalo de Wilson.
+- Limite inferior de Wilson.
+- Heróis utilizados.
+- Adversários enfrentados.
+
+Diferenciar métricas dos integrantes da combinação das métricas da equipe completa.
+
+## Rankings
+
+- Melhores duplas.
+- Melhores trios.
+- Melhores quartetos.
+- Melhores quintetos.
+- Combinações com mais vitórias.
+- Combinações com maior Win Rate.
+- Combinações com maior KDA.
+- Combinações com maior Net Worth.
+- Combinações mais consistentes.
+- Combinações mais frequentes.
+- Combinações com pior desempenho.
+- Combinações com melhor desempenho recente.
+- Combinações com maior ganho observado.
+
+## Comparador
+
+Permitir comparar combinações do mesmo tamanho.
+
+Apresentar:
+
+- Win Rate.
+- Partidas.
+- Vitórias.
+- Derrotas.
+- KDA.
+- Net Worth.
+- Rating.
+- Consistência.
+- Intervalos de confiança.
+- Histórico.
+
+---
+
+# 23. SINERGIA ENTRE JOGADORES
+
+Criar matriz de calor interativa.
+
+## Métricas
+
+- Partidas juntos.
+- Vitórias juntos.
+- Derrotas juntos.
+- Win Rate juntos.
+- KDA juntos.
+- Net Worth juntos.
+- Desempenho recente.
+- Ganho observado.
+- Intervalo de confiança.
+
+A matriz de aliados deverá ser simétrica.
+
+Ao selecionar uma célula, apresentar as partidas relacionadas.
+
+## Ganho observado de desempenho
+
+Comparar o desempenho de cada jogador com determinado aliado e sem esse aliado.
+
+Exemplo ilustrativo:
+
+- A com B: 79,2%.
+- A sem B como aliado: 53,2%.
+- B sem A como aliado: 48,6%.
+
+Ganho observado médio:
+
+79,2 − ((53,2 + 48,6) / 2) = 28,3 pontos percentuais.
+
+Aplicar metodologia semelhante a:
+
+- KDA.
+- Net Worth.
+- Kills.
+- Deaths.
+- Assists.
+- Kill Participation.
+
+Para trios, quartetos e quintetos, comparar o desempenho com a combinação completa versus sem a combinação completa.
+
+Separar, quando possível:
+
+- Jogando juntos.
+- Jogando como adversários.
+- Jogando sem a presença do outro jogador.
+
+Apresentar amostras de todos os cenários.
+
+Não interpretar o ganho observado como causalidade.
+
+## Rede de sinergia
+
+Criar grafo interativo:
+
+- Nós representam jogadores.
+- Conexões representam duplas.
+- Cor representa Win Rate.
+- Espessura representa quantidade de partidas.
+- Tamanho do nó representa rating ou partidas.
+- Filtros de amostra mínima.
+- Filtros de Win Rate.
+- Seleção de jogadores.
+- Consulta ao histórico.
+
+---
+
+# 24. RIVALIDADES E CONFRONTOS
+
+Analisar jogadores em equipes adversárias.
+
+Calcular:
+
+- Partidas como adversários.
+- Vitórias.
+- Derrotas.
+- Win Rate contra o adversário.
+- KDA.
+- Net Worth.
+- Diferença de Net Worth.
+- Diferença de kills.
+- Sequências de vitórias.
+- Histórico.
+
+Criar matriz direcional.
+
+Em partidas sem empate:
+
+WR de A contra B + WR de B contra A = 100%.
+
+Criar indicadores recreativos:
+
+- Carrasco.
+- Freguesia.
+- Maior rivalidade.
+- Rivalidade mais equilibrada.
+- Adversário favorito.
+- Adversário mais difícil.
+- Confronto mais frequente.
+
+Utilizar critérios transparentes e amostra mínima.
+
+---
+
+# 25. ANÁLISE COLETIVA DAS EQUIPES
+
+Calcular:
+
+- Kills totais.
+- Deaths totais.
+- Assists totais.
+- KDA coletivo.
+- Net Worth total.
+- Net Worth médio.
+- Diferença econômica.
+- Diferença de kills.
+- Participação individual.
+- Composição de jogadores.
+- Composição de heróis.
+- Rating médio.
+- Win Rate histórico da composição.
+- Desempenho por lado.
+- Composição mais ofensiva.
+- Composição mais consistente.
+- Composição economicamente mais eficiente.
+
+Quando disponíveis, analisar:
+
+- Vantagem econômica por minuto.
+- Objetivos.
+- Team fights.
+- Viradas.
+- Distribuição de farm.
+- Distribuição de dano.
+
+---
+
+# 26. RANKINGS
+
+Criar rankings independentes:
+
+- Rating.
+- Win Rate.
+- Vitórias.
+- Partidas.
+- KDA agregado.
+- KDA médio.
+- Kills totais.
+- Kills médias.
+- Assists totais.
+- Assists médias.
+- Menor média de deaths.
+- Net Worth médio.
+- GPM.
+- XPM.
+- Kill Participation.
+- Consistência.
+- Diversidade de heróis.
+- Desempenho recente.
+- Desempenho por posição.
+
+Permitir filtros de período, temporada, patch e amostra mínima.
+
+Não utilizar Net Worth ou KDA isoladamente como medida universal de habilidade.
+
+Considerar as diferentes responsabilidades das posições do Dota 2.
+
+---
+
+# 27. SISTEMA DE RATING ELO
+
+Implementar rating individual adaptado para equipes 5x5.
+
+## Parâmetros
+
+- Rating inicial: 1500.
+- Fator K: 32.
+- Escala: 400.
+
+Parâmetros configuráveis.
+
+## Rating da equipe
+
+Média dos ratings individuais anteriores à partida.
+
+## Probabilidade esperada
+
+E = 1 / (1 + 10^((Rating adversário − Rating equipe) / 400))
+
+## Atualização
+
+Rating novo = Rating anterior + K × (Resultado − E)
+
+Resultado:
+
+- Vitória = 1.
+- Derrota = 0.
+
+Atualizar todos os jogadores simultaneamente utilizando os ratings anteriores à partida.
+
+Não utilizar ratings parcialmente atualizados.
+
+## Histórico
+
+Registrar:
+
+- Jogador.
+- Partida.
+- Rating anterior.
+- Rating posterior.
+- Variação.
+- Probabilidade esperada.
+- Resultado.
+- Versão do algoritmo.
+
+Processar em ordem cronológica determinística.
+
+Definir critério persistido para partidas com mesma data e horário.
+
+Recalcular o histórico dependente quando uma partida antiga for alterada.
+
+Não utilizar KDA ou Net Worth para modificar o Elo inicial.
+
+Preparar futuras alternativas:
+
+- TrueSkill.
+- OpenSkill.
+- Bradley-Terry.
+- Modelos hierárquicos.
+- Modelos de interação entre jogadores.
+
+---
+
+# 28. CONFIABILIDADE ESTATÍSTICA
+
+Implementar intervalo de confiança de Wilson para proporções.
+
+Nível inicial: 95%.
+
+Apresentar:
+
+- Win Rate bruto.
+- Limite inferior.
+- Limite superior.
+- Tamanho da amostra.
+- Ranking pelo limite inferior.
+
+Fórmula do limite inferior:
+
+(p + z²/(2n) − z × sqrt(p(1−p)/n + z²/(4n²))) / (1 + z²/n)
+
+Classificações iniciais:
+
+- 0 partidas: sem histórico.
+- 1 a 4: amostra insuficiente.
+- 5 a 9: amostra pequena.
+- 10 a 29: amostra moderada.
+- 30 ou mais: amostra ampliada.
+
+Permitir configuração.
+
+Essas classificações não representam garantia de significância estatística.
+
+Não tratar as 52 combinações de uma partida como observações independentes.
+
+Considerar dependência entre jogadores e sessões.
+
+Quando houver volume suficiente, avaliar bootstrap por partida ou sessão.
+
+---
+
+# 29. COMPARADOR DE JOGADORES
+
+Permitir selecionar dois ou mais jogadores.
+
+Comparar:
+
+- Partidas.
+- Vitórias.
+- Derrotas.
+- Win Rate.
+- Rating.
+- KDA.
+- Kills.
+- Deaths.
+- Assists.
+- Net Worth.
+- GPM.
+- XPM.
+- Kill Participation.
+- Consistência.
+- Hero Pool.
+- Desempenho recente.
+- Desempenho histórico.
+- Aliados.
+- Adversários.
+
+Visualizações:
+
+- Barras.
+- Radar.
+- Boxplots.
+- Séries temporais.
+- Tabelas comparativas.
+
+Documentar critérios de normalização.
+
+Inverter corretamente métricas em que valores menores são desejáveis.
+
+Não comparar posições distintas sem apresentar a limitação.
+
+---
+
+# 30. SIMULADOR DE PARTIDAS
+
+Permitir selecionar dez jogadores e distribuir cinco em cada equipe.
+
+Apresentar:
+
+- Radiant.
+- Dire.
+- Rating médio.
+- Diferença de rating.
+- Probabilidade estimada de vitória.
+- Histórico da composição.
+- Melhores duplas internas.
+- Melhores trios internos.
+- Sinergia histórica.
+- Confrontos históricos.
+- Desempenho recente.
+- Tamanho da amostra.
+- Incerteza.
+
+Utilizar inicialmente Elo.
+
+Apresentar sinergia como informação complementar.
+
+Não somar diretamente Win Rates de combinações para gerar probabilidades.
+
+Não inventar probabilidades históricas para combinações sem histórico.
+
+As simulações não poderão alterar dados oficiais.
+
+---
+
+# 31. GERADOR DE TIMES
+
+Criar modos:
+
+## Shuffle aleatório
+
+Distribuir dez jogadores aleatoriamente.
+
+## Shuffle equilibrado
+
+Minimizar diferença de rating.
+
+## Shuffle por posições
+
+Considerar posições quando disponíveis.
+
+## Shuffle com restrições
+
+Permitir:
+
+- Jogadores juntos.
+- Jogadores separados.
+- Jogadores fixos.
+- Restrições de posição.
+
+Para dez jogadores:
+
+- 252 divisões considerando lados.
+- 126 divisões únicas desconsiderando inversão.
+
+Avaliar todas as 126 divisões quando os lados forem equivalentes.
+
+Avaliar as 252 orientações quando o modelo considerar vantagem de lado.
+
+Apresentar alternativas e probabilidades estimadas.
+
+---
+
+# 32. MACHINE LEARNING
+
+Implementar somente após existir base histórica suficiente.
+
+Modelos candidatos:
+
+- Regressão logística regularizada.
+- Bradley-Terry.
+- TrueSkill.
+- OpenSkill.
+- Modelos com efeitos individuais.
+- Modelos com interações entre jogadores.
+- Modelos hierárquicos.
+
+Variáveis candidatas:
+
+- Rating anterior.
+- Rating médio.
+- Diferença de rating.
+- Desempenho recente.
+- Sinergia histórica.
+- Confrontos anteriores.
+- Composição.
+- Posições.
+- Heróis.
+- Patch.
+- Lado.
+
+Utilizar somente informações disponíveis antes da partida para previsões pré-partida.
+
+Não utilizar KDA final, Net Worth final ou resultado da própria partida como preditores.
+
+## Validação
+
+- Separação cronológica.
+- Validação temporal.
+- Prevenção de data leakage.
+- Regularização.
+- Avaliação de overfitting.
+- Comparação com Elo.
+- Comparação com baseline de 50%.
+
+## Métricas
+
+- Brier Score.
+- Log Loss.
+- Accuracy.
+- ROC-AUC.
+- Calibração.
+
+Não apresentar modelos como superiores sem validação fora da amostra.
+
+---
+
+# 33. HALL DA FAMA
+
+Criar recordes:
+
+- Maior quantidade de kills.
+- Maior quantidade de assists.
+- Maior Net Worth.
+- Maior KDA.
+- Maior GPM.
+- Maior XPM.
+- Maior dano.
+- Maior sequência de vitórias.
+- Maior sequência de derrotas.
+- Maior quantidade de partidas.
+- Maior quantidade de vitórias.
+- Maior rating.
+- Jogador mais versátil.
+- Melhor dupla.
+- Melhor trio.
+- Melhor quarteto.
+- Melhor quinteto.
+- Herói mais utilizado.
+- Herói mais banido.
+- Maior rivalidade.
+- Maior diferença econômica.
+- Maior virada econômica, quando comprovada pelos dados.
+
+Permitir recordes semanais, mensais, anuais, históricos e por temporada.
+
+Tratar empates corretamente.
+
+---
+
+# 34. GAMIFICAÇÃO
+
+Criar conquistas automáticas.
+
+Exemplos:
+
+- Primeira Vitória.
+- 10 Vitórias.
+- 50 Vitórias.
+- 100 Partidas.
+- Imparável.
+- Rei das Kills.
+- Rei do Farm.
+- Mestre das Assistências.
+- Sobrevivente.
+- Especialista.
+- Versátil.
+- Dupla Dinâmica.
+- Trio Imbatível.
+- Carrasco.
+- Lenda NQS+.
+- Mestre do Draft.
+
+Cada conquista deverá possuir:
+
+- Nome.
+- Descrição.
+- Ícone.
+- Categoria.
+- Critério.
+- Raridade.
+- Data.
+- Versão da regra.
+
+Garantir idempotência.
+
+Criar destaques semanais e MVP quando houver metodologia adequada.
+
+Não assumir MVP universal baseado somente em KDA ou Net Worth.
+
+---
+
+# 35. TEMPORADAS
+
+Permitir criar temporadas.
+
+Campos:
+
+- Nome.
+- Data inicial.
+- Data final.
+- Status.
+- Descrição.
+- Configuração de rating.
+- Critérios de classificação.
+
+Funcionalidades:
+
+- Ranking por temporada.
+- Ranking histórico.
+- Campeões.
+- Recordes.
+- Retrospectiva.
+- Comparação entre temporadas.
+- Encerramento.
+
+Permitir rating contínuo, reinicialização total ou parcial.
+
+Não apagar o histórico.
+
+---
+
+# 36. PROCESSAMENTO E PUBLICAÇÃO
+
+Somente o administrador poderá executar processamentos oficiais.
+
+## Fluxo
+
+1. Receber dados.
+2. Validar.
+3. Identificar duplicidades.
+4. Apresentar prévia.
+5. Confirmar importação.
+6. Armazenar dados.
+7. Executar análises.
+8. Validar resultados.
+9. Apresentar prévia administrativa.
+10. Publicar.
+
+## Estados
+
+- RECEBIDO.
+- EXTRAINDO.
+- IMPORTADO.
+- VALIDADO.
+- PROCESSANDO.
+- PROCESSADO.
+- PUBLICADO.
+- ERRO.
+- CANCELADO.
+
+## Requisitos
+
+- Reprodutibilidade.
+- Idempotência.
+- Controle de concorrência.
+- Logs.
+- Indicador de progresso.
+- Identificação do responsável.
+- Identificação da execução.
+- Versão do motor.
+- Quantidade de partidas.
+- Quantidade de jogadores.
+- Quantidade de combinações.
+- Cobertura dos dados.
+
+## Publicação atômica
+
+Jogadores deverão consultar exclusivamente a versão publicada.
+
+Não disponibilizar resultados parcialmente processados.
+
+Se houver falha, preservar a última publicação válida.
+
+A publicação deverá manter consistência entre:
+
+- Partidas.
+- Jogadores.
+- Heróis.
+- Estatísticas.
+- Rankings.
+- Ratings.
+- Combinações.
+- Conquistas.
+
+Permitir rollback.
+
+Não modificar silenciosamente uma publicação ativa.
+
+---
+
+# 37. ORGANIZAÇÃO DO SITE
+
+## Área geral
+
+- Visão geral.
+- Jogadores.
+- Ranking.
+- Partidas.
+- Heróis.
+- Picks e bans.
+- Composições.
+- Sinergia.
+- Rivalidades.
+- Comparador.
+- Evolução histórica.
+- Simulador.
+- Gerador de times.
+- Hall da fama.
+- Conquistas.
+- Temporadas.
+
+## Área individual
+
+- Meu perfil.
+- Minhas estatísticas.
+- Meus heróis.
+- Meus aliados.
+- Meus adversários.
+- Minhas conquistas.
+- Configurações.
+
+## Área administrativa
+
+- Dashboard administrativo.
+- Usuários.
+- Jogadores.
+- Heróis.
+- Partidas.
+- Replays.
+- Coletores.
+- Importação API.
+- Importação Excel.
+- Histórico de importações.
+- Conflitos.
+- Validação.
+- Processamento.
+- Publicações.
+- Temporadas.
+- Auditoria.
+- Backup.
+- Configurações.
+
+---
+
+# 38. API REST
+
+Utilizar prefixo /api/v1/.
+
+## Públicas
+
+- GET /health
+- GET /version
+
+## Autenticadas
+
+- GET /dashboard
+- GET /players
+- GET /players/{id}
+- GET /players/{id}/statistics
+- GET /players/{id}/heroes
+- GET /players/{id}/allies
+- GET /players/{id}/opponents
+- GET /matches
+- GET /matches/{id}
+- GET /matches/{id}/timeseries
+- GET /matches/{id}/events
+- GET /heroes
+- GET /heroes/{id}
+- GET /drafts
+- GET /rankings
+- GET /combinations
+- GET /combinations/{id}
+- GET /synergy
+- GET /matchups
+- GET /ratings
+- GET /records
+- GET /achievements
+- GET /seasons
+- GET /publications/current
+- POST /simulations
+- POST /team-builder
+
+## Administrativas
+
+- GET /admin/users
+- POST /admin/users/{id}/approve
+- POST /admin/users/{id}/block
+- POST /admin/replays
+- GET /admin/replays
+- POST /admin/replays/{id}/process
+- POST /admin/imports
+- POST /admin/imports/api
+- GET /admin/imports
+- POST /admin/imports/{id}/validate
+- POST /admin/imports/{id}/confirm
+- POST /admin/imports/{id}/rollback
+- POST /admin/analysis-runs
+- GET /admin/analysis-runs
+- POST /admin/publications
+- POST /admin/publications/{id}/rollback
+- GET /admin/audit
+- GET /admin/settings
+
+## Coletor
+
+Definir rotas específicas com autenticação limitada.
+
+A estrutura definitiva deverá ser documentada.
+
+Implementar paginação, filtros, ordenação, validação Pydantic, códigos HTTP adequados e OpenAPI.
+
+---
+
+# 39. SEGURANÇA
+
+Implementar:
+
+- Validação de JWT.
+- Verificação de assinatura.
+- Verificação de expiração.
+- Validação de issuer e audience.
+- Controle de acesso no backend.
+- RLS.
+- Menor privilégio.
+- Validação de arquivos.
+- Limites de upload.
+- Limites de descompactação.
+- Rate limiting.
+- Proteção contra SQL Injection.
+- Proteção contra XSS.
+- Proteção contra CSRF quando aplicável.
+- CORS restritivo.
+- HTTPS.
+- Auditoria.
+- Controle de sessões.
+- Bloqueio efetivo de usuários.
+- Isolamento do parser.
+
+Nunca expor service_role do Supabase.
+
+Nunca armazenar credenciais no Git.
+
+Criar .env.example sem segredos.
+
+Não confiar exclusivamente nas permissões da interface.
+
+Não utilizar metadados editáveis pelo usuário como fonte de autorização administrativa.
+
+Caso o backend utilize credenciais que contornem RLS, implementar autorização explícita e testes de isolamento.
+
+Não permitir acesso a dados ainda não publicados.
+
+Não permitir que jogadores executem operações administrativas por chamadas diretas à API.
+
+---
+
+# 40. AUDITORIA
+
+Registrar:
+
+- Usuário.
+- Ação.
+- Entidade.
+- Identificador.
+- Data.
+- Valor anterior.
+- Valor posterior.
+- Resultado.
+- Origem.
+- Versão do processamento.
+
+Não registrar senhas, tokens ou segredos.
+
+Registrar também:
+
+- Importações.
+- Correções.
+- Exclusões.
+- Mesclagem de jogadores.
+- Alterações de permissões.
+- Processamentos.
+- Publicações.
+- Rollbacks.
+- Alterações de configurações.
+- Autorizações de coletores.
+
+---
+
+# 41. EXPORTAÇÕES
+
+Preparar:
+
+- Excel.
+- CSV.
+- PDF.
+- PNG.
+- SVG.
+- HTML.
+- Cards individuais.
+- Resumo semanal.
+- Ranking mensal.
+- Retrospectiva anual.
+- Relatório de temporada.
+- Relatório de combinações.
+- Relatório de heróis.
+- Relatório de rivalidades.
+- Relatório detalhado de partidas.
+
+Respeitar filtros, permissões e versão publicada.
+
+Não compartilhar dados privados externamente sem autorização.
+
+---
+
+# 42. BACKUP E RESTAURAÇÃO
+
+Considerar:
+
+- PostgreSQL.
+- Replays originais.
+- JSON normalizado.
+- Excel original.
+- Configurações.
+- Publicações.
+- Avatares.
+- Histórico de processamento.
+
+Implementar:
+
+- Backup manual.
+- Preparação para backup automático.
+- Política de retenção.
+- Verificação de integridade.
+- Histórico.
+- Procedimento de restauração.
+- Teste em ambiente separado.
+
+Avaliar custo de armazenamento dos replays.
+
+Permitir manter os replays originais localmente e armazenar somente dados normalizados no servidor, quando apropriado.
+
+Não executar restaurações destrutivas sem confirmação.
+
+---
+
+# 43. ESTRUTURA DO PROJETO
+
+Adotar estrutura modular semelhante a:
+
+```text
+nqs-plus-dota-stats/
+├── README.md
+├── CHANGELOG.md
+├── AGENTS.md
+├── ROADMAP.md
+├── .gitignore
+├── .env.example
+├── docker-compose.yml
+│
+├── backend/
+│   ├── pyproject.toml
+│   ├── alembic.ini
+│   ├── migrations/
+│   ├── src/
+│   │   └── nqs_plus_dota_stats/
+│   │       ├── main.py
+│   │       ├── api/
+│   │       ├── core/
+│   │       ├── config/
+│   │       ├── security/
+│   │       ├── auth/
+│   │       ├── database/
+│   │       ├── models/
+│   │       ├── schemas/
+│   │       ├── repositories/
+│   │       ├── services/
+│   │       ├── data_sources/
+│   │       │   ├── replay/
+│   │       │   ├── opendota/
+│   │       │   ├── steam/
+│   │       │   ├── stratz/
+│   │       │   └── excel/
+│   │       ├── importers/
+│   │       ├── validators/
+│   │       ├── reconciliation/
+│   │       ├── analytics/
+│   │       │   ├── metrics/
+│   │       │   ├── players/
+│   │       │   ├── heroes/
+│   │       │   ├── drafts/
+│   │       │   ├── teams/
+│   │       │   ├── combinations/
+│   │       │   ├── synergy/
+│   │       │   ├── matchups/
+│   │       │   ├── ratings/
+│   │       │   ├── rankings/
+│   │       │   ├── timeseries/
+│   │       │   ├── spatial/
+│   │       │   ├── confidence/
+│   │       │   └── predictions/
+│   │       ├── processing/
+│   │       ├── publications/
+│   │       ├── achievements/
+│   │       ├── exporters/
+│   │       └── games/
+│   │           ├── dota2/
+│   │           └── cs2/
+│   └── tests/
+│
+├── replay-parser/
+│   ├── README.md
+│   ├── src/
+│   ├── schemas/
+│   ├── tests/
+│   └── build/
+│
+├── replay-collector/
+│   ├── pyproject.toml
+│   ├── src/
+│   ├── tests/
+│   └── installer/
+│
+├── frontend/
+│   ├── package.json
+│   ├── public/
+│   └── src/
+│       ├── app/
+│       ├── assets/
+│       ├── components/
+│       ├── layouts/
+│       ├── pages/
+│       ├── hooks/
+│       ├── services/
+│       ├── types/
+│       └── styles/
+│
+├── supabase/
+│   ├── config.toml
+│   ├── policies/
+│   └── seed/
+│
+├── templates/
+│   └── excel/
+│
+├── data/
+│   ├── demo/
+│   ├── fixtures/
+│   └── replay_samples/
+│
+├── scripts/
+│   ├── setup/
+│   ├── backup/
+│   ├── restore/
+│   └── generate_demo/
+│
+├── docs/
+│   ├── architecture/
+│   ├── database/
+│   ├── replay/
+│   ├── statistics/
+│   ├── security/
+│   ├── deployment/
+│   └── user-guide/
+│
+└── .github/
+    └── workflows/
+```
+
+A estrutura poderá ser simplificada.
+
+Não criar diretórios vazios desnecessários.
+
+Não versionar replays reais, credenciais ou informações privadas sem autorização.
+
+---
+
+# 44. DADOS SINTÉTICOS
+
+Criar gerador reproduzível com seed fixa.
+
+Gerar:
+
+- 14 jogadores fictícios.
+- 100 partidas.
+- 1.000 participações.
+- Equipes sorteadas.
+- Heróis variados.
+- Picks e bans coerentes.
+- Datas distribuídas.
+- Resultados.
+- Kills.
+- Deaths.
+- Assists.
+- Net Worth.
+- Duração.
+- Diferentes composições.
+- Séries temporais sintéticas claramente identificadas.
+
+Criar cenários de:
+
+- Zero deaths.
+- Poucas partidas.
+- Combinações repetidas.
+- Win Rate de 100% em amostra pequena.
+- Aliases.
+- Duplicidades.
+- Partidas incompletas.
+- Bans ausentes.
+- Conflitos entre fontes.
+- Alteração de partidas antigas.
+- Empates.
+- Falha de processamento.
+
+Não utilizar dados sintéticos em produção.
+
+Identificar visualmente o modo demonstração.
+
+---
+
+# 45. TESTES AUTOMATIZADOS
+
+## Replays
+
+- Arquivo válido.
+- Arquivo inválido.
+- Replay truncado.
+- Replay incompatível.
+- Arquivo compactado.
+- Limites de descompactação.
+- Timeout.
+- Falha do parser.
+- JSON inválido.
+- Campos ausentes.
+- Identificação dos jogadores.
+- Identificação das equipes.
+- Extração de estatísticas.
+- Extração de draft.
+- Reprocessamento.
+- Duplicidades.
+
+## Coletor
+
+- Detecção de arquivo.
+- Arquivo ainda em download.
+- Fila persistente.
+- Falha de conexão.
+- Retry.
+- Reinicialização.
+- Duplicidades.
+- Autenticação.
+- Revogação de credencial.
+
+## Estatísticas
+
+- Win Rate.
+- KDA.
+- Kill Participation.
+- Net Worth Share.
+- Pick Rate.
+- Ban Rate.
+- Contest Rate.
+- Wilson.
+- Valores ausentes.
+- Divisões por zero.
+
+## Combinações
+
+- 26 combinações por equipe.
+- 52 ocorrências por partida.
+- Chaves canônicas.
+- Ausência de duplicação.
+- Identificação de aliados.
+- Simetria.
+- Complementaridade de confrontos.
+- Ganho observado.
+- Amostra mínima.
+
+## Rating
+
+- Rating inicial.
+- Probabilidade esperada.
+- Atualização simultânea.
+- Ordem cronológica.
+- Reprocessamento.
+- Alteração de partidas.
+- Exclusão.
+- Idempotência.
+
+## Importação
+
+- Excel válido.
+- Excel inválido.
+- Mapeamento.
+- Duplicidades.
+- Aliases.
+- Transações.
+- Rollback.
+- Conflitos entre fontes.
+
+## Segurança
+
+- Usuário não autenticado.
+- Usuário pendente.
+- Usuário bloqueado.
+- Jogador tentando importar.
+- Jogador tentando editar.
+- Jogador tentando publicar.
+- Acesso a dados não publicados.
+- Promoção indevida.
+- Vinculação indevida.
+- Acesso a arquivos privados.
+- RLS.
+- JWT.
+- Credencial de coletor revogada.
+
+## Publicação
+
+- Processamento completo.
+- Falha.
+- Publicação atômica.
+- Preservação da versão anterior.
+- Rollback.
+- Concorrência.
+- Consistência.
+
+## Interface
+
+- Cadastro.
+- Login.
+- Navegação.
+- Responsividade.
+- Filtros.
+- Importação.
+- Dashboard.
+- Rankings.
+- Comparações.
+- Estados vazios.
+- Mensagens de erro.
+
+Não afirmar que testes passaram sem executá-los.
+
+---
+
+# 46. DESEMPENHO
+
+O sistema será utilizado inicialmente por um grupo pequeno.
+
+Não superdimensionar a infraestrutura.
+
+Priorizar:
+
+- Consultas eficientes.
+- Índices.
+- Paginação.
+- Processamento vetorizado.
+- Operações em lote.
+- Cache por publicação.
+- Carregamento sob demanda.
+- Controle de memória.
+- Processamento local dos replays, quando vantajoso.
+
+Executar benchmarks progressivos com:
+
+- 100 partidas.
+- 1.000 partidas.
+- 5.000 partidas.
+- 10.000 partidas.
+
+Registrar:
+
+- Tempo de extração.
+- Tempo de importação.
+- Tempo de validação.
+- Tempo de processamento.
+- Tempo de publicação.
+- Tempo de resposta da API.
+- Consumo de memória.
+- Tamanho do banco.
+- Tamanho dos arquivos.
+
+Não estabelecer garantias antes dos benchmarks.
+
+---
+
+# 47. HOSPEDAGEM
+
+Preparar para:
+
+- Windows local.
+- Docker.
+- Linux.
+- Frontend estático.
+- Backend FastAPI.
+- PostgreSQL via Supabase.
+
+Avaliar:
+
+- Supabase.
+- Cloudflare Pages.
+- Vercel.
+- Render.
+- Railway.
+- GitHub.
+
+Verificar preços e limites atuais somente na etapa de implantação.
+
+Considerar:
+
+- Armazenamento.
+- Transferência.
+- Suspensão por inatividade.
+- Limites de processamento.
+- Disponibilidade.
+- Backups.
+- Segurança.
+
+Não contratar serviços.
+
+Não publicar externamente sem autorização.
+
+---
+
+# 48. EXPANSÃO FUTURA PARA CS2
+
+Preparar arquitetura para NQS+ CS Stats.
+
+Métricas futuras:
+
+- Kills.
+- Deaths.
+- Assists.
+- K/D.
+- ADR.
+- HS%.
+- KAST.
+- MVP.
+- Entry kills.
+- Clutches.
+- Mapas.
+- Lado TR/CT.
+- Rounds.
+- Rating.
+- Win Rate.
+- Sinergia.
+- Confrontos.
+
+Reaproveitar:
+
+- Autenticação.
+- Jogadores.
+- Equipes.
+- Partidas.
+- Importação.
+- Rating.
+- Combinações.
+- Publicações.
+- Administração.
+
+Manter métricas específicas isoladas.
+
+Não misturar estatísticas de Dota 2 e CS2.
+
+Não implementar CS2 nesta etapa.
+
+---
+
+# 49. ROADMAP DE DESENVOLVIMENTO
+
+## FASE 00 — Planejamento e arquitetura
+
+- Inspecionar ambiente.
+- Consolidar requisitos.
+- Identificar dependências.
+- Definir arquitetura.
+- Definir riscos.
+- Definir modelo de dados preliminar.
+- Documentar decisões.
+- Preparar prova de conceito.
+
+## FASE 00A — Viabilidade dos replays
+
+- Investigar Clarity.
+- Investigar Manta.
+- Investigar APIs.
+- Obter replay real.
+- Testar extração.
+- Comparar com placar.
+- Comparar com APIs.
+- Documentar cobertura.
+- Escolher fonte principal.
+
+Esta fase é uma etapa de aprovação obrigatória antes de consolidar a estratégia de aquisição dos dados.
+
+## FASE 01 — Replay Parser
+
+- Implementar parser selecionado.
+- Gerar JSON normalizado.
+- Extrair métricas básicas.
+- Validar resultados.
+- Implementar tratamento de erros.
+- Criar testes.
+
+## FASE 02 — Fundação web
+
+- FastAPI.
+- React.
+- PostgreSQL.
+- Supabase.
+- Migrations.
+- Tema NQS+.
+- Navegação.
+- Docker.
+- Dados sintéticos.
+
+## FASE 03 — Autenticação e segurança
+
+- Cadastro.
+- Login.
+- Aprovação.
+- Permissões.
+- Vinculação de contas.
+- RLS.
+- Testes.
+
+## FASE 04 — Administração e cadastros
+
+- Jogadores.
+- Heróis.
+- Aliases.
+- Usuários.
+- Partidas.
+- Auditoria.
+
+## FASE 05 — Importação híbrida
+
+- Replay.
+- API.
+- Excel.
+- Validação.
+- Duplicidades.
+- Conflitos.
+- Histórico.
+- Rollback.
+
+## FASE 06 — Motor estatístico
+
+- Métricas individuais.
+- Métricas coletivas.
+- Processamento.
+- Versionamento.
+- Publicação atômica.
+
+## FASE 07 — Dashboard e jogadores
+
+- Dashboard.
+- Perfis.
+- Gráficos.
+- Filtros.
+- Histórico.
+
+## FASE 08 — Análise de partidas
+
+- Placar.
+- Estatísticas detalhadas.
+- Itens.
+- Séries temporais disponíveis.
+- Evolução econômica.
+- Eventos disponíveis.
+
+## FASE 09 — Heróis e draft
+
+- Picks.
+- Bans.
+- Win Rate.
+- Contest Rate.
+- Hero Pool.
+- Combinações de heróis.
+
+## FASE 10 — Inteligência de composições
+
+- Duplas.
+- Trios.
+- Quartetos.
+- Quintetos.
+- Rankings.
+- Wilson.
+- Ganho observado.
+
+## FASE 11 — Sinergia e rivalidades
+
+- Matrizes.
+- Grafo.
+- Aliados.
+- Adversários.
+- Rivalidades.
+
+## FASE 12 — Rating e rankings
+
+- Elo.
+- Histórico.
+- Rankings.
+- Comparador.
+
+## FASE 13 — Simulador e gerador de times
+
+- Simulação.
+- Shuffle aleatório.
+- Shuffle equilibrado.
+- Restrições.
+
+## FASE 14 — Replay Collector
+
+- Monitoramento Windows.
+- Fila.
+- Processamento local.
+- Sincronização.
+- Autenticação.
+- Interface.
+- Distribuição.
+
+## FASE 15 — Análises avançadas
+
+- Mapas.
+- Posicionamento.
+- Team fights.
+- Objetivos.
+- Wards.
+- Eventos avançados.
+
+Executar conforme disponibilidade e qualidade dos dados.
+
+## FASE 16 — Gamificação
+
+- Hall da fama.
+- Conquistas.
+- Recordes.
+- Temporadas.
+- Retrospectivas.
+
+## FASE 17 — Exportações
+
+- Excel.
+- CSV.
+- PDF.
+- Imagens.
+- Relatórios.
+
+## FASE 18 — Auditoria e hospedagem
+
+- Segurança.
+- Integração.
+- Desempenho.
+- Backup.
+- Restauração.
+- Documentação.
+- Implantação autorizada.
+
+## FASE 19 — Machine learning avançado
+
+Somente após existir base suficiente e autorização.
+
+## FASE 20 — CS2
+
+Somente após autorização.
+
+---
+
+# 50. REGRAS OBRIGATÓRIAS PARA O AGENTE
+
+- Trabalhar incrementalmente.
+- Não implementar todas as fases simultaneamente.
+- Inspecionar arquivos existentes.
+- Não sobrescrever projetos sem autorização.
+- Preservar funcionalidades validadas.
+- Não alterar fórmulas silenciosamente.
+- Não inventar dados.
+- Não inventar resultados de testes.
+- Não inventar capacidades de APIs ou parsers.
+- Não apresentar dados sintéticos como reais.
+- Não inserir segredos no código.
+- Não contratar serviços.
+- Não publicar externamente sem autorização.
+- Não realizar operações destrutivas sem confirmação.
+- Utilizar type hints.
+- Utilizar logging estruturado.
+- Utilizar tratamento explícito de exceções.
+- Criar funções pequenas e testáveis.
+- Evitar duplicação.
+- Documentar decisões.
+- Documentar fórmulas.
+- Documentar fontes.
+- Versionar migrations.
+- Atualizar README.
+- Atualizar CHANGELOG.
+- Atualizar AGENTS.md.
+- Atualizar ROADMAP.md.
+- Executar testes ao final de cada fase.
+- Executar Ruff.
+- Executar validações frontend.
+- Informar limitações.
+- Informar riscos.
+- Informar decisões não autorizadas explicitamente.
+- Não avançar automaticamente para a próxima fase.
+
+---
+
+# 51. PADRÃO DE ENTREGA DE CADA FASE
+
+Ao concluir uma fase, apresentar:
+
+## Resumo executivo
+
+O que foi implementado.
+
+## Arquivos
+
+Arquivos criados e modificados.
+
+## Banco de dados
+
+Tabelas, migrations, índices e constraints.
+
+## Funcionalidades
+
+O que está operacional.
+
+## Validações
+
+- Testes executados.
+- Testes aprovados.
+- Testes reprovados.
+- Ruff.
+- ESLint.
+- Build.
+- Cobertura, quando disponível.
+
+## Desempenho
+
+Resultados de benchmarks executados.
+
+## Segurança
+
+Controles implementados e riscos pendentes.
+
+## Decisões técnicas
+
+Escolhas realizadas e justificativas.
+
+## Limitações
+
+O que ainda não foi implementado ou validado.
+
+## Instruções
+
+Comandos exatos para executar.
+
+## Próxima fase
+
+Escopo proposto.
+
+Aguardar autorização antes de prosseguir.
+
+---
+
+# 52. SOLICITAÇÃO INICIAL AO CODEX
+
+Inicie exclusivamente pela FASE 00 — Planejamento e arquitetura.
+
+Não implemente a aplicação completa.
+
+Primeiramente:
+
+1. Inspecione o diretório atual.
+2. Identifique arquivos e projetos existentes.
+3. Verifique o sistema operacional.
+4. Verifique a versão do Python.
+5. Verifique o Java e JDK disponíveis.
+6. Verifique a disponibilidade do Go.
+7. Verifique o Node.js.
+8. Verifique o Git.
+9. Verifique o Docker.
+10. Verifique a instalação do Dota 2, se acessível.
+11. Identifique possíveis pastas de replays sem alterar arquivos do jogo.
+12. Analise integralmente este documento.
+13. Investigue documentação atualizada do Clarity.
+14. Investigue documentação atualizada do Manta.
+15. Investigue OpenDota.
+16. Investigue Steam Web API.
+17. Investigue STRATZ.
+18. Identifique limitações de partidas privadas.
+19. Identifique requisitos de compatibilidade com Source 2.
+20. Identifique licenças.
+21. Defina arquitetura preliminar.
+22. Apresente diagrama de arquitetura.
+23. Apresente modelo relacional preliminar.
+24. Defina esquema normalizado de partida.
+25. Defina estratégia de reconciliação.
+26. Defina estratégia de autenticação.
+27. Defina estratégia de autorização.
+28. Defina estratégia de processamento.
+29. Defina estratégia de publicação.
+30. Defina estratégia de backup.
+31. Defina estratégia de armazenamento de replays.
+32. Defina critérios de aceite das fases.
+33. Identifique riscos.
+34. Identifique dependências.
+35. Prepare o plano da prova de conceito.
+36. Apresente somente as perguntas necessárias.
+
+Caso exista replay real disponível e autorizado para uso, identificar o arquivo candidato para a FASE 00A.
+
+Caso não exista replay, informar exatamente como o administrador deverá obtê-lo.
+
+Não instalar dependências globalmente sem autorização.
+
+Não criar contas externas.
+
+Não contratar serviços.
+
+Não solicitar credenciais reais nesta fase.
+
+Não publicar externamente.
+
+Criar a documentação de planejamento sem sobrescrever arquivos existentes.
+
+Ao concluir a FASE 00, aguarde minha autorização para iniciar a FASE 00A.
+
+O objetivo final é construir uma plataforma privada, segura, automatizada, moderna, estatisticamente confiável e divertida para o grupo NQS+.
+
+**NQS+ Dota Stats**
+
+**Every match. Every player. Every stat.**
+
+**Play. Analyze. Evolve.**

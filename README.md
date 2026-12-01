@@ -1,0 +1,68 @@
+# NQS+ Dota Stats
+
+Every match. Every player. Every stat.  
+Play. Analyze. Evolve.
+
+Plataforma privada de análise das partidas semanais 5x5 do grupo NQS+, sem equipes permanentes. Idioma inicial pt-BR; apresentação em America/Cuiaba; timestamps persistidos em UTC. Identificador técnico: `nqs-plus-dota-stats`; pacote: `nqs_plus_dota_stats`; versão: 0.1.0.
+
+## Situação em 01/12/2026
+
+FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental do usuário. Há fundação web, contas, cadastros, importação manual/Excel, motor básico com publicação de snapshots e dashboard/perfis sobre a publicação atual. Replay/API externa dependem de 00A/01. **Como o usuário ainda não tem projeto Supabase, cadastro/login reais continuam desativados até configurar o ambiente.** Nenhuma conta externa criada, e-mail real enviado, serviço contratado ou publicação externa realizada.
+
+O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado das contas reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado com SQL real e conexão sem privilégios administrativos. Supabase remoto, e-mails/callbacks reais e Docker/Compose ainda não homologados. 00A/01, detalhes completos de partidas, coletor, ML e CS2 continuam pendentes. Nenhuma partida privada do grupo foi importada nesta entrega.
+
+## Documentação
+
+Continuidade em outro assistente: [guia de transição para Copilot](docs/COPILOT-HANDOFF.md), com mapa do código, comandos, pendências e texto inicial. Instruções de trabalho em `AGENTS.md` e `.github/copilot-instructions.md`.
+
+FASE 06: motor básico versionado e publicação de snapshots imutáveis implementados localmente. Em Minha conta, o ADMIN processa partidas confirmadas e publica/restaura uma execução com justificativa. Membros aprovados consultam o snapshot publicado. [Entrega, testes e limites](docs/phase-06-delivery.md). Uso real continua dependendo do Supabase; dashboard completo é a próxima fase.
+
+FASE 07: dashboard/perfis para contas aprovadas usando exclusivamente `/api/v1/publications/current`. Visões de visão geral, jogadores, partidas e heróis têm indicadores, filtros, perfis básicos, tabela paginada de partidas e estados vazio/loading/erro sem fallback sintético. A demo permanece separada. [Entrega, testes e limites](docs/phase-07-delivery.md).
+
+Avanço local das FASES 08–17: detalhes básicos das partidas, draft/picks/bans/contest, combinações, sinergia direcionada, confrontos Elo, balanceamento 126 divisões, recordes gamificados e exportação CSV/JSON foram incorporados aos snapshots publicados. Replay Collector, dados de replay avançados, ML e CS2 continuam pendentes por dependências externas.
+
+Atualização FASE 05: em Minha conta, o ADMIN pode lançar dez participações ou inspecionar um XLSX, mapear uma aba única, gerar prévia e confirmar um lote. Arquivo original, conflitos, cobertura e auditoria são preservados; rollback retira as partidas ativas sem apagar histórico. Dados confirmados ainda não alimentam rankings/publicações. Limite por envio: 2 MiB e cem partidas. A área real depende da configuração Supabase.
+
+- [Importação: uso, contrato, limites e validações da FASE 05](docs/phase-05-delivery.md).
+
+Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas Steam e rascunhos privados de partidas, com arquivamento, controle de revisão e auditoria. Disponíveis em Minha conta após autenticar como administrador; a configuração Supabase continua pendente. Nenhum dado demo virou cadastro real.
+
+- [Entrega e validações da FASE 04](docs/phase-04-delivery.md).
+
+- [Entrega e validações da FASE 00](docs/phase-00-delivery.md).
+- [Entrega e validações da FASE 02](docs/phase-02-delivery.md).
+- [Entrega e validações da FASE 03](docs/phase-03-delivery.md).
+- [Contas: abrir agora e configurar Supabase futuramente](docs/auth-setup.md).
+- [Execução local, testes e Docker](docs/development.md).
+- [Inventário do ambiente](docs/environment.md).
+- [Arquitetura, decisões e fluxos](docs/architecture.md).
+- [Modelo relacional preliminar](docs/data-model.md).
+- [Contrato normalizado de partida](docs/normalized-match.md).
+- [Pesquisa de parsers e APIs, com fontes](docs/research.md).
+- [Plano da prova de conceito e obtenção do replay](docs/replay-poc.md).
+- [Segurança, armazenamento e backup](docs/security-operations.md).
+- [Fórmulas e confiabilidade estatística](docs/statistics.md).
+- [Roadmap e critérios de aceite](ROADMAP.md).
+- [Instruções para agentes](AGENTS.md) e [histórico](CHANGELOG.md).
+
+## Executar localmente
+
+As dependências já foram instaladas no projeto. No **Prompt de Comando do Windows**, o primeiro terminal pode partir de qualquer pasta:
+
+```bat
+cd /d "C:\Users\joao.sauer\Documents\X5gaita"
+.venv\Scripts\python.exe scripts\serve_local.py
+```
+
+Em um segundo terminal:
+
+```bat
+cd /d "C:\Users\joao.sauer\Documents\X5gaita\frontend"
+npm.cmd run dev
+```
+
+Abrir **http://127.0.0.1:5173** e clicar em **Minha conta**, ou acessar **http://127.0.0.1:5173/#account**. Sem Supabase configurado, essa tela explica a pendência e não simula login. Para usar PowerShell, substituir `cd /d` por `Set-Location`.
+
+A API fica em http://127.0.0.1:8000 e a documentação de desenvolvimento em http://127.0.0.1:8000/docs. `Ctrl+C` encerra cada processo. Se uma API antiga estiver aberta, reiniciá-la para carregar as novas rotas. O lançador aplica migrations incrementais e, somente em modo demo, seed idempotente; serve no loopback. Se existir `.env`, respeita sua configuração; AUTH_ENABLED e DEMO_MODE não devem estar ativos juntos.
+
+Para instalação limpa, Linux, Compose e comandos de validação, seguir [development.md](docs/development.md). O diretório `X5gaita` foi preservado; não foi inicializado como repositório Git.
