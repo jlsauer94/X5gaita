@@ -10,9 +10,17 @@ Leia primeiro `AGENTS.md`, este guia e `docs/phase-06-delivery.md`. Consulte `RE
 
 O usuário autorizou integrar o projeto Supabase existente na FASE 05A, além dos incrementos locais. Não criar serviços/contas externas nem pedir segredos; não implementar replay sem POC, ML avançado ou CS2 sem autorização específica. Marque avanços parciais como tais.
 
-### Estado atual da FASE 05A
+### FASE 05A — entrega atual
 
-Verificações públicas, somente de leitura, confirmaram Auth acessível, cadastro e provedor Email habilitados, confirmação de e-mail obrigatória e JWKS EC/ES256. A conexão PostgreSQL administrativa local foi rejeitada na autenticação. `DATABASE_URL` ainda aponta para SQLite; AUTH permanece false e DEMO_MODE false. Nenhuma migration/role, usuário, e-mail ou dado foi criado no projeto. **Não iniciar `serve_local.py`** enquanto a credencial não for corrigida: o lançador executa `alembic upgrade head` via `MIGRATION_DATABASE_URL`. Retomar após o responsável atualizar a credencial localmente, sem enviar a senha pelo chat. O primeiro cadastro e o bootstrap ADMIN exigem a intervenção/confirmação específica do usuário.
+O usuário confirmou a credencial administrativa; a conexão foi validada sem alterar `MIGRATION_DATABASE_URL`. Migrations aplicadas e verificadas no head `ed495da5e583`; `nqs_request` e `nqs_runtime` foram provisionados, com `DATABASE_URL` local apontando para o runtime restrito. A política/RLS foi conferida no banco: 17 tabelas `app_*` têm RLS/policies, 5 tabelas `demo_*` têm RLS; testes reais negaram acesso indevido e autopromoção. A sessão real foi aceita por `/api/v1/auth/me`, que carregou perfil PENDING/PLAYER; isso confirma a validação do JWT, JWKS, identidade do provedor e leitura pelo runtime restrito. O usuário reportou confirmação de e-mail e callback.
+
+`AUTH_ENABLED=true` está somente no `.env` local, `DEMO_MODE=false`; `MIGRATION_DATABASE_URL` não foi alterada. API em `http://127.0.0.1:8000` e frontend responde em `http://127.0.0.1:5173`. `/api/v1/health` e `/api/v1/auth/config` responderam 200. CORS inclui os dois hosts locais. A API foi iniciada com `scripts/serve_local.py`, que reaplicou `alembic upgrade head` sem erro. O bootstrap CLI promoveu a conta verificada a APPROVED/ADMIN após autorização do usuário; role/status e auditoria foram verificados no banco.
+
+**Data API/PostgREST:** ainda responde `503 PGRST002`. Busca de código em frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou chamadas PostgREST. Supabase JS é usado para Auth; dados do produto passam pelo FastAPI e SQLAlchemy/PostgreSQL com papel restrito e RLS. Portanto, o erro Data API não bloqueia a arquitetura operacional atual e não é apenas um teste de segurança — não há uso no runtime nem nos testes encontrados. Só investigar se for adotado acesso direto à Data API.
+
+**Data API/PostgREST:** ainda responde `503 PGRST002`. Busca de código em frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou chamadas PostgREST. Supabase JS é usado para Auth; dados do produto passam pelo FastAPI e SQLAlchemy/PostgreSQL com papel restrito e RLS. Portanto, o erro não bloqueia a arquitetura operacional atual e não é apenas um teste de segurança — não há uso no runtime nem nos testes encontrados. Só investigar se for adotado acesso direto à Data API.
+
+**Limites restantes:** o usuário confirmou o e-mail de cadastro e retorno pelo callback; configuração SMTP/recuperação de senha não foi testada separadamente. A resposta pública Auth não expõe Site URL/allowlist. O projeto Supabase estava identificado no Dashboard como branch `main / PRODUCTION`; migrations e papéis foram aplicados conforme autorização explícita. Não foram importados dados competitivos privados nem publicados dados.
 
 ## O que está feito
 
@@ -29,7 +37,7 @@ Verificações públicas, somente de leitura, confirmaram Auth acessível, cadas
 
 00A/01 (viabilidade/parser de replay) foram adiadas; fases independentes do Dota foram autorizadas individualmente. O recorte 05 **não** inclui adaptadores replay/API externa. Nada autoriza todas as fases futuras em conjunto.
 
-O projeto Supabase existe, mas integração SQL e operação real ainda não estão configuradas: AUTH segue desativado, nenhuma conta foi criada e dados privados do grupo não foram importados. A demo é independente; a área ADMIN requer conta verificada/aprovada e configuração correta. Testes usam identidades sintéticas; isso não é login de demonstração no produto. Não reutilizar fixtures como bypass.
+FASE 05A concluída para o fluxo atual; Auth está ativo apenas no `.env` local, e a conta inicial foi aprovada como ADMIN. A demo permanece independente e não foi usada como dado real. Nenhuma partida privada foi importada. A Data API apresenta `PGRST002`, mas não há consumo PostgREST nos fontes/testes atuais; o app usa Supabase Auth e FastAPI/SQLAlchemy. Recuperação de senha não foi testada. Consulte `docs/phase-05a-delivery.md`.
 
 ## Mapa do código
 
@@ -79,7 +87,7 @@ Python 3.12.10 e Node 24 foram usados. Dependências já instaladas localmente. 
 
 ## Validação e evidência
 
-Última suíte combinada local SQLite/PostgreSQL embarcado: 99 testes passaram e 4 foram ignorados nas variantes SQLite que exigem privilégios PostgreSQL; cobertura total 92%. RLS/PostgreSQL local passou, sem homologar o banco remoto. No incremento anterior, frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram. A conexão Supabase atual ainda falha na autenticação; nenhuma migration remota foi aplicada.
+Suíte combinada local SQLite/PostgreSQL embarcado: 99 testes passaram e 4 foram ignorados nas variantes SQLite que exigem privilégios PostgreSQL; cobertura total 92%. RLS/PostgreSQL local passou. A FASE 05A aplicou migrations no Supabase real, verificou RLS/runtime, aceitou uma sessão real via FastAPI e executou bootstrap ADMIN auditado. Data API remoto está indisponível, mas não é usado pela arquitetura atual. Recuperação de senha não foi testada. No incremento anterior, frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram.
 
 Na raiz, PowerShell:
 
@@ -93,7 +101,7 @@ Na raiz, PowerShell:
 
 Em frontend: `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check`, `npm.cmd run test:e2e`. Playwright usa Edge no Windows e servidores próprios 5181/8011, sem reutilizar 5173/8000. PostgreSQL embarcado 18.6 roda sob `.tmp`, com schemas de teste e sem instalar serviço Windows. Nunca apontar testes para produção.
 
-Testes de UI interceptam API/SDK e não comprovam Supabase real. PostgreSQL/RLS local foi testado; Supabase hospedado, callbacks/e-mails, Data API remoto, Docker/PostgreSQL 17, Linux/CI remoto e aparelhos físicos **não foram homologados**. Não declarar esses itens concluídos.
+Testes de UI interceptam API/SDK e não comprovam Supabase real. A sessão/Auth real, migrations e RLS/runtime remoto foram verificados conforme acima. Data API remoto não foi homologado e não é dependência do app; Docker/PostgreSQL 17, Linux/CI remoto e aparelhos físicos **não foram homologados**.
 
 ## Limites e próxima etapa
 
@@ -109,4 +117,4 @@ Ao terminar uma fase: atualizar README, CHANGELOG, ROADMAP e instruções quando
 
 ## Texto para a primeira conversa
 
-> Estou continuando o NQS+ Dota Stats. Leia AGENTS.md e docs/COPILOT-HANDOFF.md. FASES 06–07 entregues; 08–17 têm avanços parciais. O usuário autorizou continuar tarefas viáveis localmente. Supabase real/replay e credenciais externas continuam pendentes. Preserve segurança, isolamento demo/real e snapshots. Teste, documente e envie commits por fase; não crie serviços ou implemente ML avançado/CS2 sem autorização específica.
+> Estou continuando o NQS+ Dota Stats. Leia AGENTS.md e docs/COPILOT-HANDOFF.md. FASES 05A–07 concluídas conforme documentado; 08–17 têm avanços parciais. Não iniciar fase nova sem autorização. Supabase Auth usa JWT real e runtime restrito; Data API `PGRST002` não é usada pelo app atual. Preserve segurança, isolamento demo/real e snapshots. Não crie serviços ou implemente ML avançado/CS2 sem autorização específica.

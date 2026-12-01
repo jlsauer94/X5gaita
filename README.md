@@ -7,9 +7,9 @@ Plataforma privada de análise das partidas semanais 5x5 do grupo NQS+, sem equi
 
 ## Situação em 01/12/2026
 
-FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **A FASE 05A de integração Supabase foi autorizada:** projeto existente e endpoints públicos Auth/JWKS responderam, mas a conexão administrativa local foi rejeitada pelo PostgreSQL. Nenhuma migration ou role foi criada; login real permanece desativado.
+FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **A FASE 05A de integração Supabase foi concluída para a arquitetura atual:** migrations no head `ed495da5e583`, runtime restrito, RLS e JWT real verificados; Auth está habilitado apenas no `.env` local, com demo desativada. O usuário confirmou e-mail/callback e a conta inicial foi preparada como ADMIN por bootstrap auditado. Recuperação de senha não foi testada separadamente.
 
-O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado localmente. A configuração pública Auth reporta cadastro aberto e confirmação de e-mail obrigatória; o JWKS publica chave EC ES256. Conexão SQL, migrations, papéis, RLS hospedado, login/callbacks e entrega SMTP ainda não foram homologados. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes. Nenhuma conta de usuário, e-mail ou partida privada foi criada/importada nesta integração.
+O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados. No banco Supabase, 17 tabelas `app_*` e 5 `demo_*` têm RLS; testes com runtime restrito negaram leituras/escritas indevidas e autopromoção. O Data API responde `503 PGRST002`, mas o aplicativo não a usa: a interface usa Supabase Auth e todas as operações de dados passam por FastAPI/SQLAlchemy/PostgreSQL. O usuário confirmou e-mail/callback; a sessão real carregou o perfil e o bootstrap ADMIN foi auditado. Recuperação de senha não foi testada. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes.
 
 ## Documentação
 
@@ -21,18 +21,19 @@ FASE 07: dashboard/perfis para contas aprovadas usando exclusivamente `/api/v1/p
 
 Avanço parcial local das FASES 08–17: detalhes básicos de partidas, draft e cobertura de heróis, combinações, sinergia/rivalidades, Elo, balanceamento de times, recordes e exportação CSV/JSON. A interface publicada agora expõe rankings, combinações, sinergia e simulador. Não representa conclusão de todos os critérios do roadmap; detalhes e pendências em [phase-08-17-delivery.md](docs/phase-08-17-delivery.md).
 
-Atualização FASE 05: em Minha conta, ADMIN pode lançar dez participações ou inspecionar um XLSX, mapear uma aba única, gerar prévia e confirmar um lote. Arquivo original, conflitos, cobertura e auditoria são preservados; rollback retira partidas ativas sem apagar histórico. Dados confirmados só entram em estatísticas após processamento/publicação explícitos na FASE 06. Limite por envio: 2 MiB e cem partidas. A área real depende da configuração Supabase.
+Atualização FASE 05: em Minha conta, ADMIN pode lançar dez participações ou inspecionar um XLSX, mapear uma aba única, gerar prévia e confirmar um lote. Arquivo original, conflitos, cobertura e auditoria são preservados; rollback retira partidas ativas sem apagar histórico. Dados confirmados só entram em estatísticas após processamento/publicação explícitos na FASE 06. Limite por envio: 2 MiB e cem partidas. A área real requer conta aprovada; a conta inicial ADMIN foi preparada na FASE 05A.
 
 - [Importação: uso, contrato, limites e validações da FASE 05](docs/phase-05-delivery.md).
 
-Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas Steam e rascunhos privados de partidas, com arquivamento, controle de revisão e auditoria. Disponíveis em Minha conta após autenticar como administrador; a configuração Supabase continua pendente. Nenhum dado demo virou cadastro real.
+Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas Steam e rascunhos privados de partidas, com arquivamento, controle de revisão e auditoria. Disponíveis em Minha conta após autenticar como administrador; a integração Supabase da FASE 05A foi concluída para a arquitetura atual. Nenhum dado demo virou cadastro real.
 
 - [Entrega e validações da FASE 04](docs/phase-04-delivery.md).
 
 - [Entrega e validações da FASE 00](docs/phase-00-delivery.md).
 - [Entrega e validações da FASE 02](docs/phase-02-delivery.md).
 - [Entrega e validações da FASE 03](docs/phase-03-delivery.md).
-- [Contas: abrir agora e configurar Supabase futuramente](docs/auth-setup.md).
+- [Contas: configuração atual e pendências da FASE 05A](docs/auth-setup.md).
+- [Entrega, verificações e limites da FASE 05A](docs/phase-05a-delivery.md).
 - [Execução local, testes e Docker](docs/development.md).
 - [Inventário do ambiente](docs/environment.md).
 - [Arquitetura, decisões e fluxos](docs/architecture.md).
@@ -47,9 +48,9 @@ Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas St
 
 ## Executar localmente
 
-**Bloqueado neste momento:** não inicie `serve_local.py` enquanto a credencial PostgreSQL administrativa não for corrigida e a conexão validada; o lançador executa `alembic upgrade head` usando essa conexão. A configuração atual mantém AUTH_ENABLED=false e DEMO_MODE=false.
+No `.env` local desta máquina, `AUTH_ENABLED=true` e `DEMO_MODE=false`; `DATABASE_URL` aponta para o papel runtime restrito. `MIGRATION_DATABASE_URL` foi validada e não foi alterada. A API está em `http://127.0.0.1:8000` e o frontend já responde em `http://127.0.0.1:5173`. Não iniciar uma segunda instância em porta ocupada.
 
-Após resolver o bloqueio e validar as conexões conforme [auth-setup.md](docs/auth-setup.md), as dependências já instaladas podem ser iniciadas no **Prompt de Comando do Windows**:
+As dependências já instaladas podem ser iniciadas no **Prompt de Comando do Windows**, caso a API ainda não esteja rodando:
 
 ```bat
 cd /d "C:\Users\joao.sauer\Documents\X5gaita"

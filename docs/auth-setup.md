@@ -1,10 +1,16 @@
 # Contas e segurança — configuração local da FASE 03
 
-Situação em 01/12/2026: implementação e testes locais disponíveis; o usuário autorizou a FASE 05A e informou projeto Supabase existente. Verificações sem escrita confirmaram o endpoint público Auth (cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado) e JWKS com chave EC ES256. **Bloqueio atual:** a conexão PostgreSQL administrativa local chegou ao pooler com TLS, mas a autenticação foi rejeitada. Nenhuma migration, role, conta ou e-mail foi criado/enviado; AUTH permanece desativado e a conexão de runtime ainda não é PostgreSQL. O PostgreSQL embarcado segue reservado a testes locais.
+Situação em 01/12/2026: FASE 05A concluída para a arquitetura atual. A conexão administrativa foi validada sem alterar `MIGRATION_DATABASE_URL`; Alembic está no head `ed495da5e583`. Papéis restritos foram provisionados, `DATABASE_URL` usa `nqs_runtime` e testes SQL/runtime confirmaram RLS e negação de acesso indevido. `AUTH_ENABLED=true` está no `.env` local com `DEMO_MODE=false`; API e frontend respondem em `127.0.0.1:8000` e `127.0.0.1:5173`. O usuário confirmou cadastro/e-mail/callback. A conta verificada foi promovida a APPROVED/ADMIN por bootstrap CLI após autorização explícita, com auditoria verificada.
 
-## Ver a aplicação com autenticação desativada
+Detalhamento, evidências e limites em [phase-05a-delivery.md](phase-05a-delivery.md).
 
-**Não iniciar a API agora:** `serve_local.py` executa `alembic upgrade head` com `MIGRATION_DATABASE_URL`, cuja autenticação PostgreSQL falhou. Retomar estes comandos somente depois de corrigir a credencial localmente e repetir as consultas seguras de conexão/esquema.
+**Validação concluída:** antes do bootstrap, a sessão real chegou a `/api/v1/auth/me` e carregou perfil PENDING/PLAYER. O fluxo validou JWT/JWKS, identidade confirmada no Supabase Auth e acesso ao PostgreSQL pelo runtime restrito. O bootstrap aprovado depois promoveu a conta a ADMIN.
+
+**Limites restantes:** Data API/PostgREST retorna `503 PGRST002`, mas a aplicação atual não usa PostgREST; Supabase JS trata Auth e os dados passam por FastAPI/SQLAlchemy. Busca no código de frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou consumo PostgREST. O erro não bloqueia a operação atual nem é usado apenas em testes de segurança; pode ser tratado separadamente se a Data API for adotada. O usuário confirmou e-mail e callback; fluxo de recuperação de senha/configuração SMTP não foi testado separadamente. A configuração pública não expõe Site URL/allowlist. Não enviar credenciais ao chat.
+
+## Executar localmente
+
+O ambiente local já está com autenticação habilitada. `scripts/serve_local.py` executa `alembic upgrade head` por conveniência de desenvolvimento e usa a conexão administrativa apenas para migrations; a aplicação usa a conexão restrita `DATABASE_URL`. As migrations estão no head, então a inicialização validada não aplicou mudanças novas. Não exibir nem alterar valores do `.env`.
 
 No Prompt de Comando do Windows, a partir de qualquer pasta, iniciar o primeiro terminal:
 
@@ -20,7 +26,7 @@ cd /d "C:\Users\joao.sauer\Documents\X5gaita\frontend"
 npm.cmd run dev
 ```
 
-Abrir http://127.0.0.1:5173/#account. Enquanto AUTH_ENABLED estiver false, a tela **Minha conta** informa que a autenticação está desativada; não cria conta fictícia nem aceita senha para um login simulado. A demonstração funciona somente quando DEMO_MODE estiver habilitado. Se os servidores anteriores estiverem abertos, encerrar somente os seus terminais com Ctrl+C e iniciar novamente; Vite atualiza a interface, mas a API precisa ser reiniciada para carregar novas rotas.
+Abrir http://127.0.0.1:5173/#account. O formulário real de cadastro/login é exibido; não cria conta fictícia. A tela usa confirmação de e-mail e retorna ao host local que iniciou o fluxo. A API está no endereço `http://127.0.0.1:8000`; verificação de saúde: `/api/v1/health`. Se um servidor já estiver respondendo, não iniciar outra instância nem encerrar processo alheio.
 
 No PowerShell, substituir `cd /d "..."` por `Set-Location "..."`. O lançador `serve_local.py` é exclusivo de desenvolvimento e aplica somente migrations incrementais, sem apagar dados. Sem `.env`, inicia a demo. Se existir configuração explícita, respeita-a; demo e contas reais não podem ser habilitadas juntas.
 
@@ -32,20 +38,20 @@ O backend verifica assinatura RS256/ES256, issuer, audience, expiração, emiss�
 
 O cadastro não é aprovação. A conta web não se apropria de um jogador por e-mail, nickname ou Steam ID. Um vínculo exige solicitação e decisão administrativa, com unicidade no banco. Os jogadores da demonstração não participam desse fluxo. Cadastros competitivos completos pertencem à FASE 04; inicialmente a lista de jogadores reais fica vazia.
 
-## Integração autorizada — etapas pendentes
+## Integração autorizada — estado e pendências
 
-O projeto Supabase já existe e a integração foi autorizada. Os passos de conexão SQL, migrations, papéis, RLS, login e SMTP continuam pendentes; não enviar credenciais no chat.
+Auth público confirmou cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado; JWKS EC/ES256 foi carregado. Conexão SQL, migrations, papéis, testes SQL/runtime de RLS e JWT real via `/api/v1/auth/me` foram concluídos. O usuário reportou callback e confirmação. SMTP customizado/recuperação e bootstrap ADMIN ainda faltam; Data API é uma superfície não usada pelo app atual.
 
-1. Revalidar as configurações de Auth no projeto existente. O endpoint público reportou cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado; senha mínima de 12 caracteres e os demais detalhes devem ser confirmados no painel. Esta aplicação usa e-mail/senha, sem login anônimo.
+1. As configurações públicas confirmaram cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado. Confirmar no painel a senha mínima (a aplicação exige 12 caracteres) e demais políticas. Esta aplicação usa e-mail/senha, sem login anônimo.
 2. Usar chaves de assinatura assimétricas suportadas (RS256/ES256) e a chave pública `sb_publishable_...`. Projetos com JWT legado HS256 ou somente chave `anon` legada precisam de adaptação/migração antes de usar esta implementação. Não configurar service_role ou `sb_secret_` no navegador.
-3. Registrar a URL exata de retorno do desenvolvimento, por exemplo `http://127.0.0.1:5173/#account`, como URL permitida, e configurar Site URL coerente. Se optar por `localhost`, registrar e usar esse host de ponta a ponta. PKCE depende do navegador que iniciou o fluxo; validar confirmações e recuperações nesse navegador. Configurar entrega de e-mail apropriada ao ambiente antes da homologação.
-4. Preparar PostgreSQL exclusivo de contas e dois acessos separados: conexão administrativa para migrations/bootstrap e login de aplicação sem superuser, bypass RLS ou propriedade das tabelas. A origem do Supabase Auth pode ser diferente do servidor PostgreSQL da aplicação; o UUID autenticado continua sendo verificado pelo provedor.
-5. Corrigir a credencial administrativa somente no arquivo local de ambiente e repetir primeiro as consultas seguras de conexão/esquema. Depois, aplicar Alembic e preparar o papel de requisições sem privilégios, conforme os comandos abaixo. Não manter uma cadeia de migrations paralela no painel Supabase.
-6. Somente depois, habilitar AUTH_ENABLED, reiniciar a API, cadastrar/confirmar a primeira conta e entrar. Ela deve aparecer como PENDING/PLAYER. Preparar o único administrador pelo comando local com o UUID exibido no perfil; nenhum endpoint web promove administrador.
+3. CORS local permite `127.0.0.1:5173` e `localhost:5173`; porém Site URL/allowlist não foram reportados pelo endpoint público. Confirmar no painel se necessário e validar o retorno PKCE no mesmo navegador que iniciou o cadastro/recuperação.
+4. Conexão PostgreSQL administrativa e runtime foram separadas; Alembic está no head `ed495da5e583`. `nqs_runtime` não é superuser, não tem `BYPASSRLS` ou propriedade de tabelas e usa o papel `nqs_request`.
+5. `AUTH_ENABLED=true` está no `.env` local. API/frontend iniciados; rota de config reporta Auth ativo. O Data API ainda retorna `503 PGRST002`, mas o app atual não consome essa API; não precisa ser reparado para usar FastAPI/SQLAlchemy/Auth. RLS é aplicada pelo PostgreSQL às transações do papel runtime.
+6. O usuário reportou cadastro, confirmação e callback. A sessão real foi validada por `/api/v1/auth/me`; bootstrap executado após confirmação explícita e role/status/auditoria verificados. Recuperação de senha não foi testada. Nenhum endpoint web promove administrador.
 
 ## Configuração de ambiente
 
-`.env.example` contém nomes e placeholders sem segredos. Para ativação futura, configurar no arquivo local `.env` (ignorado no Git):
+`.env.example` contém nomes e placeholders sem segredos. O bloco abaixo é exemplo de configuração inicial; nesta máquina Auth já está habilitado localmente. Nunca substituir credenciais existentes por placeholders. Para um ambiente novo, configurar no `.env` local (ignorado no Git):
 
 ```dotenv
 APP_ENV=development
@@ -64,7 +70,7 @@ São placeholders, não comandos para executar com esses valores. Codificar cara
 
 O login de aplicação precisa ser criado pelo administrador do banco com uma senha definida fora do Git. Não use `postgres`, proprietário das tabelas ou papel com bypass RLS como conexão rotineira. A API recusa tais conexões nas rotas de contas fora de testes. O papel `nqs_request` é NOLOGIN e recebe apenas os privilégios das tabelas de conta, subordinados a RLS; nunca recebe as tabelas demo.
 
-Com AUTH_ENABLED ainda false e as duas conexões corretas configuradas, no Prompt, na raiz:
+Somente para provisionar um ambiente novo, antes de habilitar Auth, aplicar Alembic e preparar o runtime:
 
 ```bat
 .venv\Scripts\alembic.exe -c backend/alembic.ini upgrade head
@@ -73,7 +79,7 @@ Com AUTH_ENABLED ainda false e as duas conexões corretas configuradas, no Promp
 
 O comando usa MIGRATION_DATABASE_URL para preparar o papel e conceder seu uso ao login de aplicação **já existente**. Não cria usuário Supabase, não cria login Windows e não recebe senha na linha de comando. O provedor deve permitir esse provisionamento; se não permitir, o administrador do banco precisa fornecer um papel equivalente, sem desativar os controles.
 
-Depois mudar AUTH_ENABLED para true, preservando DEMO_MODE=false, e reiniciar a API. Os formulários ficarão ativos somente com configuração completa. Dados públicos de conexão Auth são servidos por `/api/v1/auth/config`; senhas de banco e conexão de migration nunca são retornadas.
+Nesta máquina o provisionamento já foi feito e `AUTH_ENABLED=true`; não repetir o grant sem necessidade. Em ambientes novos, habilitar Auth preservando `DEMO_MODE=false` e reiniciar a API. Dados públicos de conexão Auth são servidos por `/api/v1/auth/config`; senhas de banco e conexão de migration nunca são retornadas.
 
 ## Primeiro administrador
 
@@ -113,7 +119,7 @@ npm.cmd test
 npm.cmd run test:e2e
 ```
 
-Vitest usa respostas controladas do SDK para testar formulários e sessão. Playwright confere a tela sem configuração, a separação demo/contas e regressões da fundação em desktop/celular emulado, em portas de teste 5181/8011. Nenhum desses testes comprova entrega de e-mail real, callback em projeto real ou comportamento do Data API hospedado. A homologação desses itens permanece pendente.
+Vitest usa respostas controladas do SDK para testar formulários e sessão. Playwright confere a tela sem configuração, a separação demo/contas e regressões da fundação em desktop/celular emulado, em portas de teste 5181/8011. A confirmação de e-mail e o callback reais foram reportados pelo usuário; recuperação de senha não foi testada. A Data API hospedada responde `PGRST002`, mas não é usada pelo app.
 
 ## Referências oficiais
 

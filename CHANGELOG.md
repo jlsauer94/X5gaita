@@ -1,10 +1,13 @@
 # Changelog
 
-## FASE 05A — integração Supabase em andamento — 2026-12-01
+## FASE 05A — integração Supabase concluída — 2026-12-01
 
 - Autorizada a integração com o projeto Supabase existente. Verificações somente de leitura confirmaram Auth público acessível, cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado e JWKS EC ES256.
-- `.env` permanece ignorado e não rastreado; não foi encontrado no histórico Git. A varredura de oito commits não encontrou padrões de alta confiança de segredos.
-- A conexão PostgreSQL administrativa alcançou o pooler, mas foi rejeitada na autenticação. A conexão de runtime ainda não é PostgreSQL; nenhuma migration, role, conta, e-mail ou escrita remota foi feita. AUTH permanece desativado.
+- Migrations aplicadas e verificadas no head `ed495da5e583`; papéis restritos provisionados e `DATABASE_URL` local configurada para runtime. `MIGRATION_DATABASE_URL` não foi alterada. RLS no banco e negação de acessos indevidos foram verificadas.
+- `AUTH_ENABLED=true` somente no `.env` local, `DEMO_MODE=false`. API local e frontend existente respondem em 8000/5173; `/api/v1/health` e `/api/v1/auth/config` retornam 200.
+- O usuário reportou cadastro, confirmação de e-mail e callback. A sessão real foi aceita por `/api/v1/auth/me`; bootstrap CLI aprovou a conta como ADMIN e a auditoria foi conferida.
+- O Data API continua em `503 PGRST002`, mas buscas no código não acharam uso em runtime/testes e ele não bloqueia a arquitetura atual. Recuperação de senha não foi testada separadamente; o e-mail de confirmação e o callback foram confirmados pelo usuário.
+- `.env` permanece ignorado e não rastreado; verificações anteriores não encontraram padrões de alta confiança de credenciais no histórico.
 - Suíte local isolada com PostgreSQL embarcado/RLS: 99 aprovados e 4 ignorados em variantes SQLite. Alembic compilado offline: 23 CREATE TABLE, 26 ALTER TABLE, 44 policies, 4 funções e nenhuma operação de DROP/TRUNCATE/DELETE no upgrade.
 
 ## 0.1.0 — fases locais 08–17 — 2026-12-01
