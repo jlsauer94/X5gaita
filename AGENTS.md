@@ -41,3 +41,5 @@
 ## Entrega de fase
 
 Atualizar README, CHANGELOG e ROADMAP, e estas instruções quando necessário. Executar testes e ferramentas pertinentes ao código existente. Distinguir passou, falhou, não executado e não aplicável; documentar limites e benchmarks efetivamente medidos. Entregar escopo, arquivos, banco, funcionalidades, validações, desempenho, segurança, decisões, limitações, comandos e proposta da próxima fase. Parar no limite da fase autorizada.
+
+Ao concluir uma fase autorizada, criar um commit dedicado no repositório local e enviar a branch principal para o GitHub. Preservar no commit apenas fontes, documentação e configurações seguras; nunca incluir `.env`, credenciais, bancos, replays, planilhas privadas ou artefatos locais. Se o remote não estiver configurado, solicitar a URL antes do push.
