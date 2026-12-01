@@ -1,8 +1,10 @@
 # Contas e segurança — configuração local da FASE 03
 
-Situação em 01/12/2026: implementação e testes locais disponíveis. O usuário informou que ainda não tem projeto Supabase; por isso **nenhum projeto, usuário ou e-mail real foi criado/enviado**, e a integração permanece desativada por padrão. O PostgreSQL embarcado foi usado somente para testes locais, não substitui o Supabase Auth.
+Situação em 01/12/2026: implementação e testes locais disponíveis; o usuário autorizou a FASE 05A e informou projeto Supabase existente. Verificações sem escrita confirmaram o endpoint público Auth (cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado) e JWKS com chave EC ES256. **Bloqueio atual:** a conexão PostgreSQL administrativa local chegou ao pooler com TLS, mas a autenticação foi rejeitada. Nenhuma migration, role, conta ou e-mail foi criado/enviado; AUTH permanece desativado e a conexão de runtime ainda não é PostgreSQL. O PostgreSQL embarcado segue reservado a testes locais.
 
-## Ver agora, sem Supabase
+## Ver a aplicação com autenticação desativada
+
+**Não iniciar a API agora:** `serve_local.py` executa `alembic upgrade head` com `MIGRATION_DATABASE_URL`, cuja autenticação PostgreSQL falhou. Retomar estes comandos somente depois de corrigir a credencial localmente e repetir as consultas seguras de conexão/esquema.
 
 No Prompt de Comando do Windows, a partir de qualquer pasta, iniciar o primeiro terminal:
 
@@ -18,7 +20,7 @@ cd /d "C:\Users\joao.sauer\Documents\X5gaita\frontend"
 npm.cmd run dev
 ```
 
-Abrir http://127.0.0.1:5173/#account. A tela **Minha conta** informa que o Supabase ainda não foi configurado; não cria conta fictícia nem aceita senha para um login simulado. A demonstração continua funcionando nas outras páginas. Se os servidores anteriores estiverem abertos, encerrar somente os seus terminais com Ctrl+C e iniciar novamente; Vite atualiza a interface, mas a API precisa ser reiniciada para carregar novas rotas.
+Abrir http://127.0.0.1:5173/#account. Enquanto AUTH_ENABLED estiver false, a tela **Minha conta** informa que a autenticação está desativada; não cria conta fictícia nem aceita senha para um login simulado. A demonstração funciona somente quando DEMO_MODE estiver habilitado. Se os servidores anteriores estiverem abertos, encerrar somente os seus terminais com Ctrl+C e iniciar novamente; Vite atualiza a interface, mas a API precisa ser reiniciada para carregar novas rotas.
 
 No PowerShell, substituir `cd /d "..."` por `Set-Location "..."`. O lançador `serve_local.py` é exclusivo de desenvolvimento e aplica somente migrations incrementais, sem apagar dados. Sem `.env`, inicia a demo. Se existir configuração explícita, respeita-a; demo e contas reais não podem ser habilitadas juntas.
 
@@ -30,15 +32,15 @@ O backend verifica assinatura RS256/ES256, issuer, audience, expiração, emiss�
 
 O cadastro não é aprovação. A conta web não se apropria de um jogador por e-mail, nickname ou Steam ID. Um vínculo exige solicitação e decisão administrativa, com unicidade no banco. Os jogadores da demonstração não participam desse fluxo. Cadastros competitivos completos pertencem à FASE 04; inicialmente a lista de jogadores reais fica vazia.
 
-## Ativação futura em ambiente autorizado
+## Integração autorizada — etapas pendentes
 
-Estes passos são um roteiro para quando existir um projeto de desenvolvimento autorizado; **não foram executados em Supabase**. Não é necessário contratar serviço ou criar conta externa para explorar a demo agora. Não enviar credenciais no chat.
+O projeto Supabase já existe e a integração foi autorizada. Os passos de conexão SQL, migrations, papéis, RLS, login e SMTP continuam pendentes; não enviar credenciais no chat.
 
-1. Disponibilizar um projeto Supabase de desenvolvimento e confirmar suas configurações de Auth. Manter confirmação de e-mail obrigatória. Configurar senha mínima de 12 caracteres no provedor e os métodos de acesso que serão permitidos; esta aplicação usa e-mail/senha, sem login anônimo.
+1. Revalidar as configurações de Auth no projeto existente. O endpoint público reportou cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado; senha mínima de 12 caracteres e os demais detalhes devem ser confirmados no painel. Esta aplicação usa e-mail/senha, sem login anônimo.
 2. Usar chaves de assinatura assimétricas suportadas (RS256/ES256) e a chave pública `sb_publishable_...`. Projetos com JWT legado HS256 ou somente chave `anon` legada precisam de adaptação/migração antes de usar esta implementação. Não configurar service_role ou `sb_secret_` no navegador.
 3. Registrar a URL exata de retorno do desenvolvimento, por exemplo `http://127.0.0.1:5173/#account`, como URL permitida, e configurar Site URL coerente. Se optar por `localhost`, registrar e usar esse host de ponta a ponta. PKCE depende do navegador que iniciou o fluxo; validar confirmações e recuperações nesse navegador. Configurar entrega de e-mail apropriada ao ambiente antes da homologação.
 4. Preparar PostgreSQL exclusivo de contas e dois acessos separados: conexão administrativa para migrations/bootstrap e login de aplicação sem superuser, bypass RLS ou propriedade das tabelas. A origem do Supabase Auth pode ser diferente do servidor PostgreSQL da aplicação; o UUID autenticado continua sendo verificado pelo provedor.
-5. Aplicar Alembic e preparar um papel de requisições sem privilégios, conforme os comandos abaixo. Não manter uma cadeia de migrations paralela no painel Supabase.
+5. Corrigir a credencial administrativa somente no arquivo local de ambiente e repetir primeiro as consultas seguras de conexão/esquema. Depois, aplicar Alembic e preparar o papel de requisições sem privilégios, conforme os comandos abaixo. Não manter uma cadeia de migrations paralela no painel Supabase.
 6. Somente depois, habilitar AUTH_ENABLED, reiniciar a API, cadastrar/confirmar a primeira conta e entrar. Ela deve aparecer como PENDING/PLAYER. Preparar o único administrador pelo comando local com o UUID exibido no perfil; nenhum endpoint web promove administrador.
 
 ## Configuração de ambiente

@@ -8,7 +8,11 @@ Abra a pasta **C:\Users\joao.sauer\Documents\X5gaita** no editor. Repositório G
 
 Leia primeiro `AGENTS.md`, este guia e `docs/phase-06-delivery.md`. Consulte `README.md`, `ROADMAP.md` e documentos específicos conforme a tarefa. A especificação original está preservada em `docs/master-spec-v2.txt`; é visão do produto completo, não descrição do que já funciona. Documentos da FASE 00 são propostas, enquanto relatórios de entrega registram implementações e testes efetivos.
 
-O usuário autorizou continuar as tarefas viáveis localmente sem Supabase/replay. Respeite as fronteiras: não criar serviços/contas, não pedir segredos, não implementar replay sem POC, nem ML avançado/CS2 sem autorização específica. Marque avanços parciais como tais.
+O usuário autorizou integrar o projeto Supabase existente na FASE 05A, além dos incrementos locais. Não criar serviços/contas externas nem pedir segredos; não implementar replay sem POC, ML avançado ou CS2 sem autorização específica. Marque avanços parciais como tais.
+
+### Estado atual da FASE 05A
+
+Verificações públicas, somente de leitura, confirmaram Auth acessível, cadastro e provedor Email habilitados, confirmação de e-mail obrigatória e JWKS EC/ES256. A conexão PostgreSQL administrativa local foi rejeitada na autenticação. `DATABASE_URL` ainda aponta para SQLite; AUTH permanece false e DEMO_MODE false. Nenhuma migration/role, usuário, e-mail ou dado foi criado no projeto. **Não iniciar `serve_local.py`** enquanto a credencial não for corrigida: o lançador executa `alembic upgrade head` via `MIGRATION_DATABASE_URL`. Retomar após o responsável atualizar a credencial localmente, sem enviar a senha pelo chat. O primeiro cadastro e o bootstrap ADMIN exigem a intervenção/confirmação específica do usuário.
 
 ## O que está feito
 
@@ -25,7 +29,7 @@ O usuário autorizou continuar as tarefas viáveis localmente sem Supabase/repla
 
 00A/01 (viabilidade/parser de replay) foram adiadas; fases independentes do Dota foram autorizadas individualmente. O recorte 05 **não** inclui adaptadores replay/API externa. Nada autoriza todas as fases futuras em conjunto.
 
-**Não há Supabase real configurado**, conta externa criada ou dados privados do grupo importados. Login/cadastro reais ficam desativados até configurar. A demo funciona; a área ADMIN real requer conta verificada/aprovada e configuração correta. Testes usam identidades sintéticas; isso não é login de demonstração no produto. Não reutilizar fixtures como bypass.
+O projeto Supabase existe, mas integração SQL e operação real ainda não estão configuradas: AUTH segue desativado, nenhuma conta foi criada e dados privados do grupo não foram importados. A demo é independente; a área ADMIN requer conta verificada/aprovada e configuração correta. Testes usam identidades sintéticas; isso não é login de demonstração no produto. Não reutilizar fixtures como bypass.
 
 ## Mapa do código
 
@@ -95,7 +99,7 @@ Testes de UI interceptam API/SDK e não comprovam Supabase real. PostgreSQL/RLS 
 
 Importação: 2 MiB/cem partidas por lote, 5 × 5, formato XLSX ou manual. Motor síncrono: até mil partidas; sem fila, progresso persistente ou registro persistente de runs falhos. Sem benchmark de produção do motor. Há um benchmark de prévia Excel em `scripts/benchmark_import.py`, documentado na entrega 05; não confundir com benchmark de publicação.
 
-Pendências externas: replay autorizado/parser 00A/01/14/15, Supabase/Data API hospedada, Docker/PostgreSQL remoto, coleta externa, implantação/backup, base real para ML 19 e domínio CS2 20.
+Pendências: corrigir credencial PostgreSQL e então homologar migrations/papéis/RLS/integração Auth; validar SMTP real com ação manual do usuário; replay autorizado/parser 00A/01/14/15, Docker/PostgreSQL remoto, coleta externa, implantação/backup, base real para ML 19 e domínio CS2 20.
 
 FASE 07 entregue. FASES 08–17 possuem incrementos locais parciais, descritos em `docs/phase-08-17-delivery.md`. Uma mudança de algoritmo exige novo run; somente ADMIN pode publicar um novo snapshot. Usuários aprovados veem o snapshot corrente sem consulta a cadastros atuais.
 

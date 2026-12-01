@@ -7,9 +7,9 @@ Plataforma privada de análise das partidas semanais 5x5 do grupo NQS+, sem equi
 
 ## Situação em 01/12/2026
 
-FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **Supabase real ainda não configurado; login e dados reais dependem dessa configuração.** Nenhuma conta externa criada, e-mail real enviado, serviço contratado ou publicação externa realizada.
+FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **A FASE 05A de integração Supabase foi autorizada:** projeto existente e endpoints públicos Auth/JWKS responderam, mas a conexão administrativa local foi rejeitada pelo PostgreSQL. Nenhuma migration ou role foi criada; login real permanece desativado.
 
-O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado localmente. Supabase remoto, e-mails/callbacks reais e Docker/Compose ainda não homologados. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes. Nenhuma partida privada do grupo foi importada.
+O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados; RLS foi verificado localmente. A configuração pública Auth reporta cadastro aberto e confirmação de e-mail obrigatória; o JWKS publica chave EC ES256. Conexão SQL, migrations, papéis, RLS hospedado, login/callbacks e entrega SMTP ainda não foram homologados. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes. Nenhuma conta de usuário, e-mail ou partida privada foi criada/importada nesta integração.
 
 ## Documentação
 
@@ -47,7 +47,9 @@ Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas St
 
 ## Executar localmente
 
-As dependências já foram instaladas no projeto. No **Prompt de Comando do Windows**, o primeiro terminal pode partir de qualquer pasta:
+**Bloqueado neste momento:** não inicie `serve_local.py` enquanto a credencial PostgreSQL administrativa não for corrigida e a conexão validada; o lançador executa `alembic upgrade head` usando essa conexão. A configuração atual mantém AUTH_ENABLED=false e DEMO_MODE=false.
+
+Após resolver o bloqueio e validar as conexões conforme [auth-setup.md](docs/auth-setup.md), as dependências já instaladas podem ser iniciadas no **Prompt de Comando do Windows**:
 
 ```bat
 cd /d "C:\Users\joao.sauer\Documents\X5gaita"
@@ -63,6 +65,6 @@ npm.cmd run dev
 
 Abrir **http://127.0.0.1:5173** e clicar em **Minha conta**, ou acessar **http://127.0.0.1:5173/#account**. Sem Supabase configurado, essa tela explica a pendência e não simula login. Para usar PowerShell, substituir `cd /d` por `Set-Location`.
 
-A API fica em http://127.0.0.1:8000 e a documentação de desenvolvimento em http://127.0.0.1:8000/docs. `Ctrl+C` encerra cada processo. Se uma API antiga estiver aberta, reiniciá-la para carregar as novas rotas. O lançador aplica migrations incrementais e, somente em modo demo, seed idempotente; serve no loopback. Se existir `.env`, respeita sua configuração; AUTH_ENABLED e DEMO_MODE não devem estar ativos juntos.
+Após iniciar, a API fica em http://127.0.0.1:8000 e a documentação de desenvolvimento em http://127.0.0.1:8000/docs. `Ctrl+C` encerra cada processo. Se uma API antiga estiver aberta, reiniciá-la para carregar as novas rotas. O lançador aplica migrations incrementais e, somente em modo demo, seed idempotente; serve no loopback. Se existir `.env`, respeita sua configuração; AUTH_ENABLED e DEMO_MODE não devem estar ativos juntos.
 
-Para instalação limpa, Linux, Compose e comandos de validação, seguir [development.md](docs/development.md). O diretório `X5gaita` foi preservado; não foi inicializado como repositório Git.
+Para instalação limpa, Linux, Compose e comandos de validação, seguir [development.md](docs/development.md). O repositório Git `main` está sincronizado com o remoto; configurações locais e o `.env` permanecem fora do versionamento.

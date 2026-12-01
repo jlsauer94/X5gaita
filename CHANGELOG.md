@@ -1,5 +1,11 @@
 # Changelog
 
+## FASE 05A — integração Supabase em andamento — 2026-12-01
+
+- Autorizada a integração com o projeto Supabase existente. Verificações somente de leitura confirmaram Auth público acessível, cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado e JWKS EC ES256.
+- `.env` permanece ignorado e não rastreado; não foi encontrado no histórico Git. A varredura de oito commits não encontrou padrões de alta confiança de segredos.
+- A conexão PostgreSQL administrativa alcançou o pooler, mas foi rejeitada na autenticação. A conexão de runtime ainda não é PostgreSQL; nenhuma migration, role, conta, e-mail ou escrita remota foi feita. AUTH permanece desativado.
+
 ## 0.1.0 — fases locais 08–17 — 2026-12-01
 
 - Incremento local: páginas publicadas de ranking, combinações, sinergia/confrontos e balanceamento; detalhes de participantes e cobertura pick/ban/contest ampliados.
