@@ -105,6 +105,8 @@ Nginx preparado usa CSP e omite query strings do access log para não registrar 
 
 O script inicia PostgreSQL embarcado 18.6 sob `.tmp`, sem serviço Windows, roda testes em SQLite e schemas PostgreSQL isolados e encerra o processo ao terminar. Mantém o diretório ignorado para reutilização, sem apagar dados de outros bancos. Testes criam usuários/roles **apenas no cluster de teste**, com identidades/chaves sintéticas; não fazem chamadas reais ao Supabase. `TEST_POSTGRES_URL` também pode indicar um banco exclusivamente de testes. Não usar banco de produção nessa variável.
 
+Última execução local: **99 aprovados, 4 ignorados** (variantes SQLite dos testes PostgreSQL/RLS). Isso valida o PostgreSQL embarcado, não o banco hospedado do Supabase.
+
 ```bat
 cd frontend
 npm.cmd test

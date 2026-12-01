@@ -5,6 +5,7 @@
 - Autorizada a integração com o projeto Supabase existente. Verificações somente de leitura confirmaram Auth público acessível, cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado e JWKS EC ES256.
 - `.env` permanece ignorado e não rastreado; não foi encontrado no histórico Git. A varredura de oito commits não encontrou padrões de alta confiança de segredos.
 - A conexão PostgreSQL administrativa alcançou o pooler, mas foi rejeitada na autenticação. A conexão de runtime ainda não é PostgreSQL; nenhuma migration, role, conta, e-mail ou escrita remota foi feita. AUTH permanece desativado.
+- Suíte local isolada com PostgreSQL embarcado/RLS: 99 aprovados e 4 ignorados em variantes SQLite. Alembic compilado offline: 23 CREATE TABLE, 26 ALTER TABLE, 44 policies, 4 funções e nenhuma operação de DROP/TRUNCATE/DELETE no upgrade.
 
 ## 0.1.0 — fases locais 08–17 — 2026-12-01
 

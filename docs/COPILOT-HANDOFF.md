@@ -79,7 +79,7 @@ Python 3.12.10 e Node 24 foram usados. Dependências já instaladas localmente. 
 
 ## Validação e evidência
 
-Última rodada deste incremento: 55 testes Python passaram e quatro foram ignorados por exigirem privilégios PostgreSQL; Ruff, Mypy strict e `alembic check` passaram. Frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram. Isso não homologa Supabase remoto; repetir os checks pertinentes após futuras mudanças.
+Última suíte combinada local SQLite/PostgreSQL embarcado: 99 testes passaram e 4 foram ignorados nas variantes SQLite que exigem privilégios PostgreSQL; cobertura total 92%. RLS/PostgreSQL local passou, sem homologar o banco remoto. No incremento anterior, frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram. A conexão Supabase atual ainda falha na autenticação; nenhuma migration remota foi aplicada.
 
 Na raiz, PowerShell:
 
