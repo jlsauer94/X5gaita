@@ -7,9 +7,9 @@ Plataforma privada de análise das partidas semanais 5x5 do grupo NQS+, sem equi
 
 ## Situação em 01/12/2026
 
-FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **A FASE 05A de integração Supabase foi concluída para a arquitetura atual:** migrations no head `ed495da5e583`, runtime restrito, RLS e JWT real verificados; Auth está habilitado apenas no `.env` local, com demo desativada. O usuário confirmou e-mail/callback e a conta inicial foi preparada como ADMIN por bootstrap auditado. Recuperação de senha não foi testada separadamente.
+FASE 00 documentada e fases 02–07 implementadas/testadas localmente por autorização incremental. Das fases 08–17 há avanços locais parciais em análises, visualização e exportação; os critérios completos dessas fases não estão todos homologados. Há fundação web, cadastros, importação manual/Excel, snapshots e dashboard. Replay/API externa dependem de 00A/01. **A FASE 05A de integração Supabase foi homologada para a arquitetura atual:** migrations no head `ed495da5e583`, runtime restrito, RLS/JWT real e painel ADMIN verificados; Auth está habilitado apenas no `.env` local, com demo desativada. Bootstrap ADMIN auditado. O usuário confirmou o e-mail de cadastro/callback e concluiu a recuperação real por e-mail; parâmetros SMTP não foram inspecionados.
 
-O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados. No banco Supabase, 17 tabelas `app_*` e 5 `demo_*` têm RLS; testes com runtime restrito negaram leituras/escritas indevidas e autopromoção. O Data API responde `503 PGRST002`, mas o aplicativo não a usa: a interface usa Supabase Auth e todas as operações de dados passam por FastAPI/SQLAlchemy/PostgreSQL. O usuário confirmou e-mail/callback; a sessão real carregou o perfil e o bootstrap ADMIN foi auditado. Recuperação de senha não foi testada. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes.
+O modo demo mantém **14 jogadores fictícios, 100 partidas e 1.000 participações**, separado dos dados reais. SQLite e PostgreSQL embarcado 18.6 foram testados. No banco Supabase, 17 tabelas `app_*` e 5 `demo_*` têm RLS; testes com runtime restrito negaram leituras/escritas indevidas e autopromoção. `PGRST002` permanece não impeditivo: o app usa Supabase Auth e FastAPI/SQLAlchemy/PostgreSQL, sem consumo PostgREST. O estado do toggle Data API não foi confirmado; HTTP 503 não é evidência de segurança. A recuperação real foi concluída pelo usuário e o painel ADMIN foi validado. 00A/01, Collector, dados avançados de replay, ML e CS2 continuam pendentes.
 
 ## Documentação
 
@@ -30,6 +30,7 @@ Atualização FASE 04: cadastros ADMIN de jogadores, heróis, aliases, contas St
 - [Entrega e validações da FASE 04](docs/phase-04-delivery.md).
 
 - [Entrega e validações da FASE 00](docs/phase-00-delivery.md).
+- [Pendências de replay 00A/01, inventário do parser e roteiro da POC](docs/replay-poc.md).
 - [Entrega e validações da FASE 02](docs/phase-02-delivery.md).
 - [Entrega e validações da FASE 03](docs/phase-03-delivery.md).
 - [Contas: configuração atual e pendências da FASE 05A](docs/auth-setup.md).

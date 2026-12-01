@@ -2,6 +2,16 @@
 
 **Não iniciada.** Documento preparado na FASE 00; aguardar autorização explícita. Nenhum arquivo candidato foi encontrado no workspace ou nos locais delimitados em `environment.md`. Não solicitar senhas ou chaves no chat.
 
+## Inventário do projeto antes das FASES 00A/01 — 01/12/2026
+
+- Não há parser Clarity/Manta, código Java, JAR, Gradle wrapper, `go.mod`, leitor `.dem` ou integração Python para iniciar processo de parser nos diretórios de produto/testes. Clarity 5.0.1 é somente candidato documental; Manta é alternativa não fixada, sem POC executada.
+- O inventário disponível registra Java 8, sem JDK 21/`javac`, Go ausente no PATH e nenhum replay nos locais delimitados. Isso não prova ausência em caminhos personalizados. As dependências de replay não foram instaladas.
+- OpenDota, Steam Web API e STRATZ aparecem na pesquisa documental, mas não têm clientes/chamadas no backend, frontend ou scripts. Lobby privado, cobertura, credenciais, quotas e permissões não foram testados.
+- Existe importação manual/XLSX de partidas reais, mas ela não lê replay: contrato Pydantic `import-0.1.0`, planilha PARTIDAS/JOGADORES/DRAFT, mapeamento manual de identidade e herói por catálogo/alias/Steam Account ID e prévia autenticada. Aceita resultado/duração/data, dez participações, K/D/A, patrimônio e opcionais como GPM/XPM, last hits, denies, dano/cura; picks/bans podem ser informados na aba DRAFT. Não aceita itens nem eventos gerais.
+- `normalized-match.md` é proposta abrangente, não parser nem contrato executável único. O contrato importável é um recorte; `net_worth_series` existe no domínio sintético demo, não na ingestão real. Estatísticas do motor só refletem campos recebidos manualmente/Excel.
+
+Conclusão: **não é possível extrair automaticamente dados de uma partida privada neste estado**. A primeira decisão de aquisição depende da POC 00A com um replay autorizado; a implementação do adaptador fica na FASE 01. Não iniciar FASE 08 contando com estatísticas reais de replay até essa validação.
+
 ## Material mínimo e obtenção do replay
 
 O administrador deverá obter um replay real de partida privada do grupo, com uso autorizado, Match ID se o cliente o mostrar e, quando possível, captura do placar final. Informar data, modo de lobby e patch/build observado, sem adivinhar o que não estiver disponível.

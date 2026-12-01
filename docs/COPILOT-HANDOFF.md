@@ -12,15 +12,13 @@ O usuário autorizou integrar o projeto Supabase existente na FASE 05A, além do
 
 ### FASE 05A — entrega atual
 
-O usuário confirmou a credencial administrativa; a conexão foi validada sem alterar `MIGRATION_DATABASE_URL`. Migrations aplicadas e verificadas no head `ed495da5e583`; `nqs_request` e `nqs_runtime` foram provisionados, com `DATABASE_URL` local apontando para o runtime restrito. A política/RLS foi conferida no banco: 17 tabelas `app_*` têm RLS/policies, 5 tabelas `demo_*` têm RLS; testes reais negaram acesso indevido e autopromoção. A sessão real foi aceita por `/api/v1/auth/me`, que carregou perfil PENDING/PLAYER; isso confirma a validação do JWT, JWKS, identidade do provedor e leitura pelo runtime restrito. O usuário reportou confirmação de e-mail e callback.
+O usuário confirmou a credencial administrativa; a conexão foi validada sem alterar `MIGRATION_DATABASE_URL`. Migrations remotas estão no head `ed495da5e583`; a checagem final confirmou `DATABASE_URL` em `nqs_runtime`, sem superuser, privilégios elevados herdados, `BYPASSRLS`, criação de banco ou propriedade de tabelas oficiais. `nqs_request` é `NOLOGIN`. RLS remota foi conferida em 17 tabelas `app_*` e 5 tabelas `demo_*`; testes negaram leitura demo, escrita não autorizada no catálogo e autopromoção. O usuário confirmou cadastro/callback e concluiu recuperação real por e-mail. A conta está APPROVED/ADMIN e o painel foi carregado autenticado.
 
 `AUTH_ENABLED=true` está somente no `.env` local, `DEMO_MODE=false`; `MIGRATION_DATABASE_URL` não foi alterada. API em `http://127.0.0.1:8000` e frontend responde em `http://127.0.0.1:5173`. `/api/v1/health` e `/api/v1/auth/config` responderam 200. CORS inclui os dois hosts locais. A API foi iniciada com `scripts/serve_local.py`, que reaplicou `alembic upgrade head` sem erro. O bootstrap CLI promoveu a conta verificada a APPROVED/ADMIN após autorização do usuário; role/status e auditoria foram verificados no banco.
 
-**Data API/PostgREST:** ainda responde `503 PGRST002`. Busca de código em frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou chamadas PostgREST. Supabase JS é usado para Auth; dados do produto passam pelo FastAPI e SQLAlchemy/PostgreSQL com papel restrito e RLS. Portanto, o erro Data API não bloqueia a arquitetura operacional atual e não é apenas um teste de segurança — não há uso no runtime nem nos testes encontrados. Só investigar se for adotado acesso direto à Data API.
+**Data API/PostgREST:** `PGRST002` é pendência não impeditiva. Busca nos fontes/testes não encontrou `/rest/v1` ou `.from()`; Supabase JS trata Auth e dados passam por FastAPI/SQLAlchemy/PostgreSQL. O toggle da Data API no Dashboard não foi confirmado. A resposta HTTP 503 não prova segurança nem desativação; recomenda-se desabilitar a Data API se estiver habilitada, pois o app não a utiliza.
 
-**Data API/PostgREST:** ainda responde `503 PGRST002`. Busca de código em frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou chamadas PostgREST. Supabase JS é usado para Auth; dados do produto passam pelo FastAPI e SQLAlchemy/PostgreSQL com papel restrito e RLS. Portanto, o erro não bloqueia a arquitetura operacional atual e não é apenas um teste de segurança — não há uso no runtime nem nos testes encontrados. Só investigar se for adotado acesso direto à Data API.
-
-**Limites restantes:** o usuário confirmou o e-mail de cadastro e retorno pelo callback; configuração SMTP/recuperação de senha não foi testada separadamente. A resposta pública Auth não expõe Site URL/allowlist. O projeto Supabase estava identificado no Dashboard como branch `main / PRODUCTION`; migrations e papéis foram aplicados conforme autorização explícita. Não foram importados dados competitivos privados nem publicados dados.
+**Limites restantes:** o usuário recebeu e concluiu a recuperação real por e-mail; a interface confirmou a senha atualizada. Entrega de e-mail real foi confirmada pelo fluxo, mas os parâmetros SMTP e Site URL/allowlist não foram inspecionados diretamente. No painel real não há publicação oficial disponível. Nenhum dado competitivo privado foi importado ou publicado.
 
 ## O que está feito
 
@@ -31,13 +29,14 @@ O usuário confirmou a credencial administrativa; a conexão foi validada sem al
 | 03 | Integração preparada para Supabase Auth, JWT verificado, perfis, aprovação/bloqueio, vínculos, ADMIN inicial por CLI e revogação de sessão |
 | 04 | Cadastros ADMIN de jogadores/heróis/aliases/Steam/rascunhos, revisão otimista, arquivamento e auditoria |
 | 05 | Manual/XLSX, template de três abas/aba única mapeada, validação, prévia, conflitos/duplicatas, confirmação, original preservado e rollback |
+| 05A | Supabase Auth/JWT, migrations remotas, papéis restritos/RLS, bootstrap ADMIN e recuperação real de senha homologados; Data API não usada, toggle não confirmado |
 | 06 | Motor básico versionado, execuções idempotentes, snapshots completos, publicação/restauração atômicas e painel básico em Minha conta |
 | 07 | Dashboard/perfis publicados, filtros básicos, estados vazio/loading/erro e navegação responsiva |
 | 08-17 | Incrementos parciais: detalhes básicos, draft/cobertura, combinações, sinergia/rivalidades, Elo, balanceamento, recordes e CSV/JSON; ver lacunas em `docs/phase-08-17-delivery.md` |
 
 00A/01 (viabilidade/parser de replay) foram adiadas; fases independentes do Dota foram autorizadas individualmente. O recorte 05 **não** inclui adaptadores replay/API externa. Nada autoriza todas as fases futuras em conjunto.
 
-FASE 05A concluída para o fluxo atual; Auth está ativo apenas no `.env` local, e a conta inicial foi aprovada como ADMIN. A demo permanece independente e não foi usada como dado real. Nenhuma partida privada foi importada. A Data API apresenta `PGRST002`, mas não há consumo PostgREST nos fontes/testes atuais; o app usa Supabase Auth e FastAPI/SQLAlchemy. Recuperação de senha não foi testada. Consulte `docs/phase-05a-delivery.md`.
+FASE 05A homologada para o fluxo atual; Auth está ativo apenas no `.env` local, `DEMO_MODE=false`, e a conta inicial foi aprovada como ADMIN. O acesso real ao painel foi validado após recuperação de senha concluída pelo usuário. A demo permanece independente; nenhuma partida privada foi importada e nenhuma publicação oficial está disponível. `PGRST002` é não impeditivo; app não consome PostgREST e o toggle Data API não foi confirmado. Consulte `docs/phase-05a-delivery.md`.
 
 ## Mapa do código
 
@@ -87,7 +86,7 @@ Python 3.12.10 e Node 24 foram usados. Dependências já instaladas localmente. 
 
 ## Validação e evidência
 
-Suíte combinada local SQLite/PostgreSQL embarcado: 99 testes passaram e 4 foram ignorados nas variantes SQLite que exigem privilégios PostgreSQL; cobertura total 92%. RLS/PostgreSQL local passou. A FASE 05A aplicou migrations no Supabase real, verificou RLS/runtime, aceitou uma sessão real via FastAPI e executou bootstrap ADMIN auditado. Data API remoto está indisponível, mas não é usado pela arquitetura atual. Recuperação de senha não foi testada. No incremento anterior, frontend: 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram.
+Suíte combinada local SQLite/PostgreSQL embarcado: 99 testes passaram e 4 foram ignorados nas variantes SQLite que exigem privilégios PostgreSQL; cobertura total 92%. RLS/PostgreSQL local passou. A FASE 05A aplicou migrations no Supabase real, verificou RLS/runtime e bootstrap ADMIN auditado; recuperação real foi concluída e o painel autenticado validado pelo usuário. Verificações finais adicionais: migrations no head, privilégios runtime limitados, API health/Auth/frontend 200, demo 404 e rotas privada/admin sem JWT 401. Nenhuma suíte completa foi repetida nesta atualização documental. No incremento frontend anterior, 21 Vitest, 12 Playwright, ESLint, build TypeScript/Vite e Prettier passaram.
 
 Na raiz, PowerShell:
 
@@ -107,7 +106,7 @@ Testes de UI interceptam API/SDK e não comprovam Supabase real. A sessão/Auth 
 
 Importação: 2 MiB/cem partidas por lote, 5 × 5, formato XLSX ou manual. Motor síncrono: até mil partidas; sem fila, progresso persistente ou registro persistente de runs falhos. Sem benchmark de produção do motor. Há um benchmark de prévia Excel em `scripts/benchmark_import.py`, documentado na entrega 05; não confundir com benchmark de publicação.
 
-Pendências: corrigir credencial PostgreSQL e então homologar migrations/papéis/RLS/integração Auth; validar SMTP real com ação manual do usuário; replay autorizado/parser 00A/01/14/15, Docker/PostgreSQL remoto, coleta externa, implantação/backup, base real para ML 19 e domínio CS2 20.
+Pendências: confirmar o toggle Data API no Dashboard e desativá-lo se estiver habilitado; auditoria independente dos parâmetros SMTP (o envio real já foi confirmado); replay autorizado/00A/01/14/15, Docker/PostgreSQL 17, coleta externa e implantação/backup. ML 19 e domínio CS2 20 continuam fora de escopo/autorização.
 
 FASE 07 entregue. FASES 08–17 possuem incrementos locais parciais, descritos em `docs/phase-08-17-delivery.md`. Uma mudança de algoritmo exige novo run; somente ADMIN pode publicar um novo snapshot. Usuários aprovados veem o snapshot corrente sem consulta a cadastros atuais.
 
@@ -117,4 +116,4 @@ Ao terminar uma fase: atualizar README, CHANGELOG, ROADMAP e instruções quando
 
 ## Texto para a primeira conversa
 
-> Estou continuando o NQS+ Dota Stats. Leia AGENTS.md e docs/COPILOT-HANDOFF.md. FASES 05A–07 concluídas conforme documentado; 08–17 têm avanços parciais. Não iniciar fase nova sem autorização. Supabase Auth usa JWT real e runtime restrito; Data API `PGRST002` não é usada pelo app atual. Preserve segurança, isolamento demo/real e snapshots. Não crie serviços ou implemente ML avançado/CS2 sem autorização específica.
+> Estou continuando o NQS+ Dota Stats. Leia AGENTS.md e docs/COPILOT-HANDOFF.md. FASES 05A–07 homologadas/entregues; 08–17 têm avanços parciais. Não iniciar nova fase sem autorização. A FASE 05A confirmou account ADMIN, recuperação de senha/e-mail real, migrations e runtime/RLS restritos; veja `docs/phase-05a-delivery.md`. `PGRST002` é pendência não impeditiva; app não usa PostgREST e o toggle Data API não foi confirmado. Antes da FASE 08, analisar replay 00A/01; ver `docs/replay-poc.md`. Preserve segurança, isolamento demo/real e snapshots. Não implemente parser, ML avançado ou CS2 sem autorização específica.

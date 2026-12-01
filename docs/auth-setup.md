@@ -1,12 +1,12 @@
 # Contas e segurança — configuração local da FASE 03
 
-Situação em 01/12/2026: FASE 05A concluída para a arquitetura atual. A conexão administrativa foi validada sem alterar `MIGRATION_DATABASE_URL`; Alembic está no head `ed495da5e583`. Papéis restritos foram provisionados, `DATABASE_URL` usa `nqs_runtime` e testes SQL/runtime confirmaram RLS e negação de acesso indevido. `AUTH_ENABLED=true` está no `.env` local com `DEMO_MODE=false`; API e frontend respondem em `127.0.0.1:8000` e `127.0.0.1:5173`. O usuário confirmou cadastro/e-mail/callback. A conta verificada foi promovida a APPROVED/ADMIN por bootstrap CLI após autorização explícita, com auditoria verificada.
+Situação em 01/12/2026: FASE 05A homologada para a arquitetura atual. Migrations remotas no head `ed495da5e583`; `DATABASE_URL` usa `nqs_runtime`, sem privilégios administrativos, propriedade de tabelas `app_*` ou `BYPASSRLS`. RLS e negações foram verificadas no remoto. A conta GM Sauer está APPROVED/ADMIN por bootstrap CLI auditado, e o painel foi acessado após recuperação de senha bem-sucedida. `AUTH_ENABLED=true` está somente no `.env` local, com `DEMO_MODE=false`. O Supabase aceitou a recuperação, o usuário confirmou o recebimento e concluiu a redefinição; parâmetros SMTP não foram inspecionados diretamente.
 
 Detalhamento, evidências e limites em [phase-05a-delivery.md](phase-05a-delivery.md).
 
 **Validação concluída:** antes do bootstrap, a sessão real chegou a `/api/v1/auth/me` e carregou perfil PENDING/PLAYER. O fluxo validou JWT/JWKS, identidade confirmada no Supabase Auth e acesso ao PostgreSQL pelo runtime restrito. O bootstrap aprovado depois promoveu a conta a ADMIN.
 
-**Limites restantes:** Data API/PostgREST retorna `503 PGRST002`, mas a aplicação atual não usa PostgREST; Supabase JS trata Auth e os dados passam por FastAPI/SQLAlchemy. Busca no código de frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou consumo PostgREST. O erro não bloqueia a operação atual nem é usado apenas em testes de segurança; pode ser tratado separadamente se a Data API for adotada. O usuário confirmou e-mail e callback; fluxo de recuperação de senha/configuração SMTP não foi testado separadamente. A configuração pública não expõe Site URL/allowlist. Não enviar credenciais ao chat.
+**Limites restantes:** `PGRST002` é pendência não impeditiva; a busca no frontend/backend/testes não encontrou `/rest/v1`, `.from()` ou consumo PostgREST. O toggle da Data API no Dashboard não foi confirmado; HTTP 503 não prova segurança nem desativação. Recomenda-se desativá-la se estiver habilitada, pois o app não a usa. O fluxo de recuperação foi concluído com e-mail real; configurações SMTP e Site URL/allowlist não foram inspecionadas diretamente. Não enviar credenciais ao chat.
 
 ## Executar localmente
 
@@ -40,14 +40,14 @@ O cadastro não é aprovação. A conta web não se apropria de um jogador por e
 
 ## Integração autorizada — estado e pendências
 
-Auth público confirmou cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado; JWKS EC/ES256 foi carregado. Conexão SQL, migrations, papéis, testes SQL/runtime de RLS e JWT real via `/api/v1/auth/me` foram concluídos. O usuário reportou callback e confirmação. SMTP customizado/recuperação e bootstrap ADMIN ainda faltam; Data API é uma superfície não usada pelo app atual.
+Auth público confirmou cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado; JWKS EC/ES256 foi carregado. Conexão SQL, migrations, papéis, testes SQL/runtime de RLS e JWT real via `/api/v1/auth/me` foram concluídos. O usuário confirmou cadastro, callback e recuperação de senha; o painel autenticado mostrou APPROVED/ADMIN após a redefinição. A entrega real do e-mail de recuperação foi confirmada pelo usuário. Não foi feita auditoria independente das configurações SMTP; Data API não é usada pelo app atual.
 
 1. As configurações públicas confirmaram cadastro habilitado, confirmação de e-mail obrigatória e provedor Email habilitado. Confirmar no painel a senha mínima (a aplicação exige 12 caracteres) e demais políticas. Esta aplicação usa e-mail/senha, sem login anônimo.
 2. Usar chaves de assinatura assimétricas suportadas (RS256/ES256) e a chave pública `sb_publishable_...`. Projetos com JWT legado HS256 ou somente chave `anon` legada precisam de adaptação/migração antes de usar esta implementação. Não configurar service_role ou `sb_secret_` no navegador.
-3. CORS local permite `127.0.0.1:5173` e `localhost:5173`; porém Site URL/allowlist não foram reportados pelo endpoint público. Confirmar no painel se necessário e validar o retorno PKCE no mesmo navegador que iniciou o cadastro/recuperação.
+3. CORS local permite `127.0.0.1:5173` e `localhost:5173`; Site URL/allowlist não são expostos pelo endpoint público e não foram inspecionados no Dashboard. O retorno PKCE de cadastro e recuperação foi concluído no navegador local.
 4. Conexão PostgreSQL administrativa e runtime foram separadas; Alembic está no head `ed495da5e583`. `nqs_runtime` não é superuser, não tem `BYPASSRLS` ou propriedade de tabelas e usa o papel `nqs_request`.
-5. `AUTH_ENABLED=true` está no `.env` local. API/frontend iniciados; rota de config reporta Auth ativo. O Data API ainda retorna `503 PGRST002`, mas o app atual não consome essa API; não precisa ser reparado para usar FastAPI/SQLAlchemy/Auth. RLS é aplicada pelo PostgreSQL às transações do papel runtime.
-6. O usuário reportou cadastro, confirmação e callback. A sessão real foi validada por `/api/v1/auth/me`; bootstrap executado após confirmação explícita e role/status/auditoria verificados. Recuperação de senha não foi testada. Nenhum endpoint web promove administrador.
+5. `AUTH_ENABLED=true` está no `.env` local. API/frontend responderam; rota de config reporta Auth ativo. O estado do toggle Data API no Dashboard não foi confirmado. `PGRST002` é erro operacional, não evidência de segurança; a aplicação não consome PostgREST, então recomenda-se desativar a API caso esteja habilitada.
+6. Cadastro, confirmação e callback reais foram confirmados. A sessão passou por `/api/v1/auth/me`; o bootstrap foi executado após autorização explícita e role/status/auditoria verificados. O fluxo de recuperação foi usado com sucesso pelo usuário; a tela confirmou “Senha atualizada”. Nenhum endpoint web promove administrador.
 
 ## Configuração de ambiente
 
@@ -119,7 +119,7 @@ npm.cmd test
 npm.cmd run test:e2e
 ```
 
-Vitest usa respostas controladas do SDK para testar formulários e sessão. Playwright confere a tela sem configuração, a separação demo/contas e regressões da fundação em desktop/celular emulado, em portas de teste 5181/8011. A confirmação de e-mail e o callback reais foram reportados pelo usuário; recuperação de senha não foi testada. A Data API hospedada responde `PGRST002`, mas não é usada pelo app.
+Vitest usa respostas controladas do SDK para testar formulários e sessão. Playwright confere a tela sem configuração, a separação demo/contas e regressões da fundação em desktop/celular emulado, em portas de teste 5181/8011. Confirmação/callback de cadastro e recuperação reais foram concluídos pelo usuário; o fluxo de recuperação atualizou a senha. A Data API hospedada retorna `PGRST002`, mas não é usada pelo app e sua configuração de habilitação não foi confirmada.
 
 ## Referências oficiais
 

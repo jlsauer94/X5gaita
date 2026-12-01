@@ -5,8 +5,11 @@
 - Autorizada a integração com o projeto Supabase existente. Verificações somente de leitura confirmaram Auth público acessível, cadastro habilitado, confirmação de e-mail obrigatória, provedor Email habilitado e JWKS EC ES256.
 - Migrations aplicadas e verificadas no head `ed495da5e583`; papéis restritos provisionados e `DATABASE_URL` local configurada para runtime. `MIGRATION_DATABASE_URL` não foi alterada. RLS no banco e negação de acessos indevidos foram verificadas.
 - `AUTH_ENABLED=true` somente no `.env` local, `DEMO_MODE=false`. API local e frontend existente respondem em 8000/5173; `/api/v1/health` e `/api/v1/auth/config` retornam 200.
-- O usuário reportou cadastro, confirmação de e-mail e callback. A sessão real foi aceita por `/api/v1/auth/me`; bootstrap CLI aprovou a conta como ADMIN e a auditoria foi conferida.
-- O Data API continua em `503 PGRST002`, mas buscas no código não acharam uso em runtime/testes e ele não bloqueia a arquitetura atual. Recuperação de senha não foi testada separadamente; o e-mail de confirmação e o callback foram confirmados pelo usuário.
+- O usuário reportou cadastro, confirmação de e-mail e callback. A sessão real foi aceita por `/api/v1/auth/me`; bootstrap CLI aprovou a conta como ADMIN e a auditoria foi conferida. Na verificação final, o banco confirmou APPROVED/ADMIN e o painel autenticado foi carregado.
+- Migrations remotas permanecem em `ed495da5e583`. A checagem final confirmou que `DATABASE_URL` usa `nqs_runtime` sem privilégios administrativos, propriedade de tabelas oficiais ou `BYPASSRLS`; `nqs_request` é `NOLOGIN`. RLS já homologada em 17 tabelas `app_*` e 5 `demo_*`, com negações documentadas.
+- Recuperação de senha enviada pelo Supabase Auth foi recebida e concluída pelo usuário; a interface confirmou a senha atualizada. Entrega de e-mail real confirmada pelo fluxo; parâmetros SMTP não foram auditados diretamente.
+- `PGRST002` permanece pendência não impeditiva: não há consumo PostgREST no app e o toggle Data API não foi confirmado. HTTP 503 não é evidência de segurança; recomenda-se desativar a Data API se estiver habilitada e continuar sem uso.
+- Checagens locais finais: health/Auth/frontend 200, rota demo 404 e rotas privada/administrativa sem JWT 401. Nenhuma publicação oficial estava disponível. Suítes completas não foram repetidas por se tratar de documentação e verificações operacionais direcionadas.
 - `.env` permanece ignorado e não rastreado; verificações anteriores não encontraram padrões de alta confiança de credenciais no histórico.
 - Suíte local isolada com PostgreSQL embarcado/RLS: 99 aprovados e 4 ignorados em variantes SQLite. Alembic compilado offline: 23 CREATE TABLE, 26 ALTER TABLE, 44 policies, 4 funções e nenhuma operação de DROP/TRUNCATE/DELETE no upgrade.
 
@@ -35,7 +38,7 @@
 - Snapshots incluem partidas normalizadas, cadastros históricos, ordem cronológica e resultados; consultas não usam cadastros atuais.
 - Publicação/restauração ADMIN com justificativa, comparação do ponteiro e lock compartilhado; entradas alteradas impedem publicação antiga.
 - Migration ed495da5e583, RLS e grants sem UPDATE/DELETE em runs/publicações; lotes publicados bloqueiam rollback.
-- Painel em Minha conta e testes de fórmulas, falha, concorrência, histórico, permissões e interface. Supabase real permanece pendente.
+- Painel em Minha conta e testes de fórmulas, falha, concorrência, histórico, permissões e interface. Na época desta entrega da FASE 06, a integração Supabase real permanecia pendente.
 
 ## 0.1.0 — importação manual e Excel — 2026-12-01
 

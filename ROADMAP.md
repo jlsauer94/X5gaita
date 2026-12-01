@@ -1,6 +1,6 @@
 # Roadmap e critérios de aceite
 
-Atualização 01/12/2026: FASES 06 e 07 implementadas localmente. Há incrementos parciais para 08–13 e 16–17; não considerar essas fases integralmente concluídas. FASE 05A concluída para a arquitetura atual: migrations Supabase no head `ed495da5e583`, runtime restrito/RLS e JWT real verificados; bootstrap ADMIN executado com autorização e auditoria. Recuperação de senha não foi testada separadamente. Data API (`PGRST002`) não é usada pelo app. Entrega em [phase-05a-delivery.md](docs/phase-05a-delivery.md).
+Atualização 01/12/2026: FASES 06 e 07 implementadas localmente. Há incrementos parciais para 08–13 e 16–17; não considerar essas fases integralmente concluídas. FASE 05A homologada para a arquitetura atual: migrations Supabase no head `ed495da5e583`, runtime restrito/RLS/JWT e painel ADMIN verificados; bootstrap auditado. Recuperação real por e-mail foi recebida e concluída pelo usuário; parâmetros SMTP não foram inspecionados. `PGRST002` não é impeditivo, pois o app não usa Data API; o toggle não foi confirmado e HTTP 503 não prova segurança. Entrega em [phase-05a-delivery.md](docs/phase-05a-delivery.md).
 
 Toda fase depende de autorização explícita; finalizar uma fase não autoriza a próxima. Em 01/12/2026 o usuário autorizou incrementalmente 02, 03, 04, o recorte manual/Excel de 05 e a integração 05A com projeto Supabase existente. FASE 00 documentada; implementações locais validadas em SQLite, PostgreSQL embarcado 18.6 e navegador. A FASE 05A foi concluída conforme o escopo operacional atual; Data API não é dependência. Docker/PostgreSQL 17 ainda não executados.
 
@@ -52,7 +52,7 @@ As fases 06–07 foram concluídas; não iniciar nova fase. A FASE 05A foi concl
 
 Migrations aplicadas/verificadas no head `ed495da5e583`; `nqs_request`/`nqs_runtime` configurados, com `DATABASE_URL` de runtime separada da conexão administrativa. RLS foi conferida no banco e testes reais negaram leituras/escritas indevidas e autopromoção. `AUTH_ENABLED=true` somente no `.env` local, `DEMO_MODE=false`; API e frontend respondem localmente.
 
-**Entrega concluída para a arquitetura atual:** o usuário reportou cadastro, confirmação e callback; a sessão real foi aceita pelo backend e o bootstrap ADMIN foi verificado no banco/auditoria. Data API/PostgREST retorna `503 PGRST002`, mas não foi encontrado uso no app/testes atuais e não é dependência operacional. Recuperação de senha não foi testada separadamente; o endpoint público Auth não expõe Site URL/allowlist.
+**Entrega homologada para a arquitetura atual:** o usuário reportou cadastro, confirmação e callback; sessão real, conta APPROVED/ADMIN, bootstrap auditado e painel autenticado foram verificados. Migrations estão no head; runtime restrito e RLS remotos negaram acessos indevidos conforme a entrega. Recuperação por e-mail real foi concluída pelo usuário; parâmetros SMTP e Site URL/allowlist não foram inspecionados diretamente. `PGRST002` é não impeditivo; a Data API não é usada e seu toggle não foi confirmado.
 
 ## Dependências e bloqueios
 
@@ -60,7 +60,7 @@ A sequência original segue o mestre V2.0, com a antecipação da FASE 02 autori
 
 Contas, cadastros e importação manual/Excel têm implementação/testes locais. Migrations/RLS foram verificadas no Supabase autorizado; a conta humana foi confirmada e preparada como ADMIN por bootstrap auditado. A integração operacional está descrita em `docs/auth-setup.md` e `docs/phase-05a-delivery.md`. FASES 06–07 foram entregues; 00A/01 e integração real de 14/15 continuam pendentes. A antecipação não autoriza automaticamente todas as fases independentes do jogo.
 
-JDK 21 e replay autorizado são dependências imediatas da POC Clarity. Ausência de Go só impede execução Manta, não pesquisa. Ausência de Docker não bloqueia documentação. Hospedagem, preços, Auth real e credenciais ficam para suas fases.
+JDK 21 e replay autorizado são dependências imediatas da POC Clarity. Ausência de Go só impede execução Manta, não pesquisa. Ausência de Docker não bloqueia documentação. Hospedagem e preços ficam para suas fases autorizadas. Antes de iniciar a FASE 08, concluir análise/viabilidade das FASES 00A e 01 com replay privado autorizado, conforme `docs/replay-poc.md`.
 
 ## Qualidade transversal
 
